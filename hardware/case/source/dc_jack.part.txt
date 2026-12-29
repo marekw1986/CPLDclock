@@ -1,0 +1,17 @@
+partdown 3
+part "DC socket" {
+  material "Brass" (density: 8500 kg/m3)
+  color "#8b8d92"
+  bought
+  designation "Panel socket 5.5 x 2.1 mm, M11 thread"
+  param jack_d = 11 mm in 7..14 mm "Power socket hole"
+  // rough: a common threaded socket with its nut inside; sizes vary
+  sketch flange_plan on xy { flange = circle(d: jack_d + 3 mm) }
+  flange = extrude(flange_plan, 2 mm)
+  sketch barrel_plan on xy { barrel = circle(d: jack_d - 0.2 mm) }
+  barrel = extrude(barrel_plan, 13 mm, down: true)
+  opening = hole(flange.top, at: [0, 0], d: 6 mm, depth: 10 mm)
+  sketch pin_plan on xy(-8 mm) { pin = circle(d: 2 mm) }
+  pin = extrude(pin_plan, 8 mm)
+  frame seat = place(origin: [0, 0, 0], z: [0, 0, 1], x: [0, 1, 0])
+}

@@ -1,0 +1,16 @@
+partdown 3
+part "DCF77 antenna rod" {
+  material "Ferrite" (density: 4800 kg/m3)
+  color "#4a4a50"
+  bought
+  designation "DCF77 ferrite antenna, 10 x 60 mm"
+  param rod_d = 10 mm in 6..12 mm "Rod diameter"
+  param length = 60 mm in 40..100 mm "Rod length"
+  // rough: size of a common 77.5 kHz module, not given by the user
+  sketch plan on xy { rod = circle(d: rod_d) }
+  rod = extrude(plan, length, both: true)
+  sketch coil_plan on xy { coil = circle(d: rod_d + 3 mm) }
+  coil = extrude(coil_plan, 24 mm, both: true)
+  color coil "#b5652b"
+  frame middle = place(origin: [0, 0, 0], z: [0, 0, 1])
+}

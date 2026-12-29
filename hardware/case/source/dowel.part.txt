@@ -1,0 +1,12 @@
+partdown 3
+part "Button dowel" {
+  material "Beech" (density: 720 kg/m3)
+  color "#d3ad7c"
+  made by saw
+  designation "Beech dowel 8 mm, cut to {length:mm}"
+  param length = 19 mm in 10..25 mm "Length"
+  sketch plan on xy { outline = circle(d: 8 mm) }
+  rod = extrude(plan, length)
+  frame end = place(rod.top, at: [0, 0], x: [0, 1, 0])
+  frame base = place(rod.bottom, at: [0, 0], x: [0, 1, 0])
+}

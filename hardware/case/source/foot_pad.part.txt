@@ -1,0 +1,12 @@
+partdown 3
+part "Rubber foot strip" {
+  material "Silicone rubber" (density: 1150 kg/m3)
+  color "#4d4f52"
+  bought
+  designation "Self-adhesive rubber strip, 2 mm thick, cut to 5 x 18 mm"
+  param t = 5 mm in 4..6 mm "Plywood thickness"
+  // why: bare plywood feet slid when a button was pressed
+  sketch plan on xy { outline = rect(18 mm, t) }
+  pad = extrude(plan, 2 mm)
+  frame seat = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

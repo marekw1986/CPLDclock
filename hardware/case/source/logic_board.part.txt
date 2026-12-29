@@ -1,0 +1,24 @@
+partdown 3
+part "Logic board" {
+  material "FR4" (density: 1900 kg/m3)
+  color "#1f6b45"
+  bought
+  designation "Your logic board, from cpld.brd"
+  
+  // Outline from cpld.brd. It stands in the two racks, chip side to the front
+  sketch face on xz(-49.6 mm) { outline = rect(72.7 mm, 67.94 mm, center: [55 mm, 48 mm]) }
+  board = extrude(face, 1.6 mm)
+  sketch chip_plan on board.front { chip = rect(14 mm, 14 mm, center: [51.03 mm, 50.9 mm]) }
+  chip = extrude(chip_plan, 1.2 mm)
+  // rough: connectors are plain blocks
+  sketch ribbon_plan on board.front { header = rect(50.8 mm, 5 mm, center: [52.3 mm, 22.9 mm]) }
+  ribbon_header = extrude(ribbon_plan, 8.5 mm)
+  sketch rear_plan on xz(-49.6 mm) {
+    jtag = rect(9 mm, 25.4 mm, center: [86.6 mm, 53.3 mm])
+    antenna = rect(2.5 mm, 12.7 mm, center: [77.7 mm, 41.5 mm])
+    spare = rect(25.4 mm, 5 mm, center: [57.5 mm, 75 mm])
+    spare_side = rect(5 mm, 22.9 mm, center: [29.5 mm, 58 mm])
+  }
+  rear_headers = extrude(rear_plan, 8.5 mm, down: true)
+  frame seat = place(origin: [0, 0, 0], z: [0, 0, 1], x: [0, 1, 0])
+}

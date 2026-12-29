@@ -1,0 +1,29 @@
+partdown 3
+part "LED digit" {
+  material "ABS"
+  color "#17171a"
+  bought
+  designation "57 mm LED digit SA23-11"
+  param digit = 16 mm in 12..20 mm "Digit height above the board"
+  param a: count = 1 in 0..1 "Segment A lit"
+  param d: count = 1 in 0..1 "Segment D lit"
+  param e: count = 1 in 0..1 "Segment E lit"
+  param f: count = 1 in 0..1 "Segment F lit"
+  param g: count = 1 in 0..1 "Segment G lit"
+  sketch face on xz { outline = rect(48 mm, 70 mm) }
+  body = extrude(face, digit - 0.2 mm)
+  // Unlit segments are drawn on top of segment b, so they don't show
+  sketch lit_plan on body.front {
+    sa = stroke([[-10.5 mm * a + 14.2 mm * (1 - a), 26 mm * a + 23.5 mm * (1 - a)], [12.5 mm * a + 12.6 mm * (1 - a), 26 mm * a + 2.5 mm * (1 - a)]], width: 5.4 mm)
+    sb = stroke([[14.2 mm, 23.5 mm], [12.6 mm, 2.5 mm]], width: 5.4 mm)
+    sc = stroke([[12.2 mm, -2.5 mm], [10.6 mm, -23.5 mm]], width: 5.4 mm)
+    sd = stroke([[-14.5 mm * d + 14.2 mm * (1 - d), -26 mm * d + 23.5 mm * (1 - d)], [8.5 mm * d + 12.6 mm * (1 - d), -26 mm * d + 2.5 mm * (1 - d)]], width: 5.4 mm)
+    se = stroke([[-14.4 mm * e + 14.2 mm * (1 - e), -2.5 mm * e + 23.5 mm * (1 - e)], [-16 mm * e + 12.6 mm * (1 - e), -23.5 mm * e + 2.5 mm * (1 - e)]], width: 5.4 mm)
+    sf = stroke([[-12.4 mm * f + 14.2 mm * (1 - f), 23.5 mm * f + 23.5 mm * (1 - f)], [-14 mm * f + 12.6 mm * (1 - f), 2.5 mm * f + 2.5 mm * (1 - f)]], width: 5.4 mm)
+    sg = stroke([[-12.5 mm * g + 14.2 mm * (1 - g), 0 mm * g + 23.5 mm * (1 - g)], [10.5 mm * g + 12.6 mm * (1 - g), 0 mm * g + 2.5 mm * (1 - g)]], width: 5.4 mm)
+    outline = sa + sb + sc + sd + se + sf + sg
+  }
+  lit = extrude(lit_plan, 0.2 mm)
+  color lit.end "#ff3b1f"
+  frame seat = place(origin: [0, 0, 0], z: [0, 0, 1], x: [0, 1, 0])
+}

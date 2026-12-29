@@ -1,0 +1,114 @@
+partdown 3
+assembly "Plywood case for CPLD clock" {
+  param t = 5 mm in 4..6 mm "Plywood thickness"
+  param digit = 16 mm in 12..20 mm "Digit height above the board"
+  param lean = 6 deg in 4..14 deg "How far the clock leans back"
+  param heel = 45 mm in 20..70 mm "Rear foot length"
+  param toe = 35 mm in 15..60 mm "Front foot length"
+  // rough: the board files don't give these, so measure yours and set them here
+  param switch_h = 4.3 mm in 3.5..13 mm "Button switch height"
+  param rod_d = 10 mm in 6..12 mm "Antenna rod diameter"
+  param rod_length = 60 mm in 50..62 mm "Antenna rod length"
+  param jack_d = 11 mm in 7..14 mm "Power socket hole"
+  let y1 = 74 mm + t
+  // Lifts the leaning case so that its feet stand on the table
+  let up = y1 * sin(lean) + (17 mm + t) * cos(lean) + 2 mm
+  frame table = place(origin: [0, 0, up], z: [0, sin(lean), cos(lean)], x: [0, cos(lean), -sin(lean)])
+
+  use right_cheek = part("cheek.part", t: t, digit: digit, lean: lean, heel: heel, toe: toe)
+  use left_cheek = part("cheek.part", t: t, digit: digit, lean: lean, heel: heel, toe: toe, mirror: yz)
+  joint stand = fixed(table, right_cheek.seat, same_way: true)
+  joint left_joint = fixed(right_cheek.seat, left_cheek.seat, same_way: true)
+
+  // Rubber strips under the four feet stop the clock from sliding
+  use right_front_pad = part("foot_pad.part", t: t)
+  joint right_front_pad_joint = fixed(right_cheek.front_pad, right_front_pad.seat, same_way: true)
+  use right_rear_pad = part("foot_pad.part", t: t)
+  joint right_rear_pad_joint = fixed(right_cheek.rear_pad, right_rear_pad.seat, same_way: true)
+  use left_front_pad = part("foot_pad.part", t: t)
+  joint left_front_pad_joint = fixed(left_cheek.front_pad, left_front_pad.seat, same_way: true)
+  use left_rear_pad = part("foot_pad.part", t: t)
+  joint left_rear_pad_joint = fixed(left_cheek.rear_pad, left_rear_pad.seat, same_way: true)
+  use bottom_panel = part("bottom_panel.part", t: t, digit: digit)
+  joint bottom_panel_joint = fixed(right_cheek.seat, bottom_panel.seat, same_way: true)
+  use top_panel = part("top_panel.part", t: t, digit: digit)
+  joint top_panel_joint = fixed(right_cheek.seat, top_panel.seat, same_way: true)
+  use front_panel = part("front_panel.part", t: t, digit: digit)
+  joint front_panel_joint = fixed(right_cheek.seat, front_panel.seat, same_way: true)
+  use pane = part("pane.part", digit: digit)
+  joint pane_joint = fixed(right_cheek.seat, pane.seat, same_way: true)
+  use right_front_rail = part("front_rail.part", t: t, digit: digit)
+  joint right_front_rail_joint = fixed(right_cheek.seat, right_front_rail.seat, same_way: true)
+  use left_front_rail = part("front_rail.part", t: t, digit: digit, mirror: yz)
+  joint left_front_rail_joint = fixed(right_cheek.seat, left_front_rail.seat, same_way: true)
+  use right_board_rack = part("board_rack.part", t: t, at_x: 88 mm)
+  joint right_board_rack_joint = fixed(right_cheek.seat, right_board_rack.seat, same_way: true)
+  use left_board_rack = part("board_rack.part", t: t, at_x: 22 mm)
+  joint left_board_rack_joint = fixed(right_cheek.seat, left_board_rack.seat, same_way: true)
+  use display_board = part("display_board.part", switch_h: switch_h)
+  joint display_board_joint = fixed(right_cheek.seat, display_board.seat, same_way: true)
+  use logic_board = part("logic_board.part")
+  joint logic_board_joint = fixed(right_cheek.seat, logic_board.seat, same_way: true)
+  use back_panel = part("back_panel.part", t: t, jack_d: jack_d)
+  joint back_panel_joint = fixed(right_cheek.seat, back_panel.seat, same_way: true)
+  use right_rear_clamp = part("rear_clamp.part", t: t)
+  joint right_rear_clamp_joint = fixed(right_cheek.seat, right_rear_clamp.seat, same_way: true)
+  use left_rear_clamp = part("rear_clamp.part", t: t, mirror: yz)
+  joint left_rear_clamp_joint = fixed(right_cheek.seat, left_rear_clamp.seat, same_way: true)
+  use digit_1 = part("digit.part", digit: digit, a: 0, d: 0, e: 0, f: 0, g: 0)
+  joint digit_1_joint = fixed(display_board.digit_1, digit_1.seat, same_way: true)
+  use digit_2 = part("digit.part", digit: digit, g: 0)
+  joint digit_2_joint = fixed(display_board.digit_2, digit_2.seat, same_way: true)
+  use digit_3 = part("digit.part", digit: digit, g: 0)
+  joint digit_3_joint = fixed(display_board.digit_3, digit_3.seat, same_way: true)
+  use digit_4 = part("digit.part", digit: digit)
+  joint digit_4_joint = fixed(display_board.digit_4, digit_4.seat, same_way: true)
+
+  // Four buttons, each a stack of discs glued on a dowel
+  use flanges = part("button_flange.part", t: t, copies: 4)
+  use cores = part("button_core.part", t: t, copies: 4)
+  use caps = part("button_cap.part", t: t, copies: 4)
+  use dowels = part("dowel.part", length: digit + 3.5 mm + t - switch_h - 0.2 mm, copies: 4)
+  joint flange_joint = fixed(front_panel.buttons, flanges.face)
+  joint core_joint = fixed(flanges.face, cores.base)
+  joint cap_joint = fixed(cores.face, caps.base)
+  joint dowel_joint = fixed(caps.base, dowels.end)
+
+  // Corner blocks with captive nuts take the back panel's screws
+  use screw_blocks = part("screw_block.part", t: t, copies: 4)
+  use nut_blocks = part("nut_block.part", t: t, copies: 4)
+  use back_screws = part("m3_screw.part", length: 16 mm, copies: 4)
+  use back_nuts = part("m3_nut.part", copies: 4)
+  joint screw_block_joint = fixed(back_panel.blocks, screw_blocks.base)
+  joint nut_block_joint = fixed(screw_blocks.face, nut_blocks.base)
+  joint back_screw_joint = fixed(back_panel.screws, back_screws.seat, same_way: true)
+  joint back_nut_joint = fixed(screw_blocks.face, back_nuts.seat, same_way: true)
+  use dc_jack = part("dc_jack.part", jack_d: jack_d)
+  joint jack_joint = fixed(back_panel.jack, dc_jack.seat, same_way: true)
+
+  // The antenna hangs inside. The arrow on top turns it, and the knob locks it
+  use knob = part("knob.part", t: t)
+  joint knob_joint = fixed(top_panel.pivot, knob.pivot, same_way: true)
+  use pointer = part("pointer.part", t: t)
+  joint antenna_turn = revolute(knob.base, pointer.face, limit: -90..90 deg, at: 25 deg)
+  use knob_nut = part("m4_nut.part")
+  joint knob_nut_joint = fixed(knob.base, knob_nut.seat)
+  use carrier = part("carrier_base.part", t: t)
+  joint carrier_joint = fixed(pointer.hub, carrier.top)
+  use pin_1 = part("pin.part", length: 3 * t)
+  joint pin_1_joint = fixed(pointer.pin_1, pin_1.end, same_way: true)
+  use pin_2 = part("pin.part", length: 3 * t)
+  joint pin_2_joint = fixed(pointer.pin_2, pin_2.end, same_way: true)
+  use clamp_screw = part("m4_screw.part", length: 4 * t)
+  joint clamp_screw_joint = fixed(carrier.under, clamp_screw.seat)
+  use head_plate = part("head_plate.part", t: t)
+  joint head_plate_joint = fixed(carrier.under, head_plate.face)
+  use saddle_1 = part("saddle.part", t: t, rod_d: rod_d)
+  joint saddle_1_joint = fixed(carrier.saddle_1, saddle_1.seat, same_way: true)
+  use saddle_2 = part("saddle.part", t: t, rod_d: rod_d)
+  joint saddle_2_joint = fixed(carrier.saddle_2, saddle_2.seat, same_way: true)
+  use antenna = part("antenna.part", rod_d: rod_d, length: rod_length)
+  joint antenna_joint = fixed(carrier.rod, antenna.middle, same_way: true)
+  use receiver = part("receiver.part")
+  joint receiver_joint = fixed(head_plate.under, receiver.seat, same_way: true)
+}

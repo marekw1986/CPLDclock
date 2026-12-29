@@ -1,0 +1,33 @@
+partdown 3
+part "Back panel" {
+  material "Birch plywood" (density: 680 kg/m3)
+  color "#dcbf94"
+  made by laser then glue
+  or made by cnc_router, material "Birch plywood" (density: 680 kg/m3)
+  or made by laser, material "MDF" (density: 750 kg/m3)
+  param t = 5 mm in 4..6 mm "Plywood thickness"
+  param jack_d = 11 mm in 7..14 mm "Power socket hole"
+  let back_face = 72 mm
+
+  // Lifts out after four screws, bringing the clamps, the logic board and the power socket with it
+  sketch face on xz(-back_face - t) { outline = rect(217.4 mm, 125.4 mm, center: [0, 50 mm]) }
+  panel = extrude(face, t)
+  screw_holes = hole(panel.back, at: [[-103 mm, back_face + t, -7 mm], [103 mm, back_face + t, -7 mm], [-103 mm, back_face + t, 107 mm], [103 mm, back_face + t, 107 mm]], d: 3.4 mm)
+  // rough: 11 mm suits a common threaded 5.5 x 2.1 mm socket; check yours
+  jack_hole = hole(panel.back, at: [60 mm, back_face + t, 20 mm], d: jack_d)
+
+  sketch openings_plan on xz(-back_face - t) {
+    // Warm air from the regulator leaves here
+    vents = repeat(slot(from: [0, 84 mm], to: [0, 100 mm], width: 4 mm), at: plot(i, from: -6, to: 6, count: 13, at: [i * 10 mm, 0]))
+    // Reaches the programming connector with the case closed
+    jtag = rect(14 mm, 34 mm, center: [86.6 mm, 53.3 mm], corner: 2 mm)
+    // Tabs of the logic board racks and the rear clamps
+    rack_slots = repeat(rect(t, 14 mm), at: [[22 mm, 18 mm], [88 mm, 18 mm]])
+    clamp_slots = repeat(rect(t, 14 mm), at: [[-103 mm, 28 mm], [-103 mm, 78 mm], [103 mm, 28 mm], [103 mm, 78 mm]])
+  }
+  openings = cut(openings_plan)
+  frame screws = axis(screw_holes, at: panel.back)
+  frame blocks = axis(screw_holes, at: panel.front)
+  frame jack = axis(jack_hole, at: panel.back)
+  frame seat = place(origin: [0, 0, 0], z: [0, 0, 1], x: [0, 1, 0])
+}

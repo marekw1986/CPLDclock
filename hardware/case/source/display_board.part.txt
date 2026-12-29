@@ -1,0 +1,27 @@
+partdown 3
+part "Display board" {
+  material "FR4" (density: 1900 kg/m3)
+  color "#1f6b45"
+  bought
+  designation "Your display board, from display.brd"
+  
+  param switch_h = 4.3 mm in 3.5..13 mm "Button switch height"
+  // Outline from display.brd
+  sketch face on xz(-1.6 mm) { outline = rect(216.84 mm, 99.95 mm, center: [0, 49.97 mm]) }
+  board = extrude(face, 1.6 mm)
+  // rough: switch height 4.3 mm is a guess; the types with taller plungers need a shorter dowel
+  sketch switch_plan on xz { bodies = repeat(rect(12 mm, 12 mm), at: [[-90 mm, 9.5 mm], [-54.4 mm, 10.2 mm], [54.8 mm, 10.2 mm], [90.3 mm, 10.2 mm]]) }
+  switches = extrude(switch_plan, 3.4 mm)
+  sketch stem_plan on xz { stems = repeat(circle(d: 3.5 mm), at: [[-90 mm, 9.5 mm], [-54.4 mm, 10.2 mm], [54.8 mm, 10.2 mm], [90.3 mm, 10.2 mm]]) }
+  stems = extrude(stem_plan, switch_h)
+  // rough: connectors and chips on the rear are plain blocks
+  sketch rear_plan on xz(-1.6 mm) { header = rect(50.8 mm, 5 mm, center: [0.2 mm, 7.9 mm]) }
+  rear_header = extrude(rear_plan, 8.5 mm, down: true)
+  sketch chips_plan on xz(-1.6 mm) { chips = repeat(rect(11.5 mm, 7.5 mm), at: [[-59.5 mm, 36.8 mm], [-11.3 mm, 36.8 mm], [37 mm, 36.8 mm], [85.3 mm, 36.8 mm]]) }
+  chips = extrude(chips_plan, 2.6 mm, down: true)
+  frame digit_1 = place(origin: [-72.35 mm, 0, 64.85 mm], z: [0, 0, 1], x: [0, 1, 0])
+  frame digit_2 = place(origin: [-24.1 mm, 0, 64.85 mm], z: [0, 0, 1], x: [0, 1, 0])
+  frame digit_3 = place(origin: [24.17 mm, 0, 64.85 mm], z: [0, 0, 1], x: [0, 1, 0])
+  frame digit_4 = place(origin: [72.43 mm, 0, 64.85 mm], z: [0, 0, 1], x: [0, 1, 0])
+  frame seat = place(origin: [0, 0, 0], z: [0, 0, 1], x: [0, 1, 0])
+}

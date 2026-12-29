@@ -1,0 +1,17 @@
+partdown 3
+part "Clamp knob" {
+  material "Birch plywood" (density: 680 kg/m3)
+  color "#dcbf94"
+  made by laser then glue
+  or made by cnc_router, material "Birch plywood" (density: 680 kg/m3)
+  or made by laser, material "MDF" (density: 750 kg/m3)
+  param t = 5 mm in 4..6 mm "Plywood thickness"
+  // Round grip with an M4 nut glued in its middle
+  sketch plan on xy { outline = round(circle(d: 24 mm) - spin(circle(d: 5 mm, center: [13 mm, 0]), count: 8), 1 mm) - ngon(6, across: 7.1 mm) }
+  disc = extrude(plan, t)
+
+  frame base = place(disc.bottom, at: [0, 0], x: [0, 1, 0])
+  frame face = place(disc.top, at: [0, 0], x: [0, 1, 0])
+
+  frame pivot = place(origin: [0, 0, -t], z: [1, 0, 0], x: [0, 1, 0])
+}

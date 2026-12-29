@@ -1,0 +1,13 @@
+partdown 3
+part "M4 nylon screw" {
+  material "Nylon 66" (density: 1140 kg/m3)
+  color "#efece2"
+  bought
+  designation "Nylon hex head screw M4 x {length:mm}"
+  param length = 16 mm in 8..30 mm "Length"
+  sketch head_plan on xy { head = ngon(6, across: 7 mm) }
+  head = extrude(head_plan, 2.8 mm, down: true)
+  sketch rod_plan on xy { rod = circle(d: 4 mm) }
+  rod = extrude(rod_plan, length)
+  frame seat = place(origin: [0, 0, 0], z: [0, 0, 1], x: [0, 1, 0])
+}

@@ -1,0 +1,23 @@
+partdown 3
+part "Front rail" {
+  material "Birch plywood" (density: 680 kg/m3)
+  color "#dcbf94"
+  made by laser then glue
+  or made by cnc_router, material "Birch plywood" (density: 680 kg/m3)
+  or made by laser, material "MDF" (density: 750 kg/m3)
+  param t = 5 mm in 4..6 mm "Plywood thickness"
+  param digit = 16 mm in 12..20 mm "Digit height above the board"
+  let back_face = 72 mm
+  let face_in = digit + 0.5 mm + 3 mm
+  let face_out = face_in + t
+  let pane_back = digit + 0.5 mm
+
+  // Holds the window against the front, and keeps the display board between its ledge and its roof
+  sketch side_view on yz {
+    body = polygon([[-face_in, -13 mm], [12 mm, -13 mm], [12 mm, -0.2 mm], [0, -0.2 mm], [0, 100.6 mm], [8 mm, 100.6 mm], [8 mm, 113 mm], [-face_in, 113 mm], [-face_in, 108.5 mm], [-pane_back, 108.5 mm], [-pane_back, 21 mm], [-face_in, 21 mm]])
+    tab = rect(10 mm, t + 1 mm, center: [-9 mm, -13 mm - (t - 1 mm) / 2])
+    outline = body + tab
+  }
+  rail = extrude(side_view, t, from: 103 mm - t / 2)
+  frame seat = place(origin: [0, 0, 0], z: [0, 0, 1], x: [0, 1, 0])
+}

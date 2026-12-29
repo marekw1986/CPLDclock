@@ -1,0 +1,30 @@
+partdown 3
+part "Top panel" {
+  material "Birch plywood" (density: 680 kg/m3)
+  color "#dcbf94"
+  made by laser then glue
+  or made by cnc_router, material "Birch plywood" (density: 680 kg/m3)
+  or made by laser, material "MDF" (density: 750 kg/m3)
+  param t = 5 mm in 4..6 mm "Plywood thickness"
+  param digit = 16 mm in 12..20 mm "Digit height above the board"
+  let back_face = 72 mm
+  let face_in = digit + 0.5 mm + 3 mm
+  let face_out = face_in + t
+  let z0 = 113 mm
+
+  // Panel with tabs that go through the cheeks
+  sketch plan on xy(z0) {
+    slab = rect(218 mm, face_out + back_face + t, center: [0, (back_face + t - face_out) / 2])
+    tabs = repeat(rect(218 mm + 2 * t, 16 mm), at: [[0, -3 mm], [0, 52 mm]])
+    // Notches for the tabs of the front panel
+    notches = repeat(rect(24 mm, t), at: [[-65 mm, -face_in - t / 2], [0, -face_in - t / 2], [65 mm, -face_in - t / 2]])
+    outline = slab + tabs - notches
+  }
+  panel = extrude(plan, t)
+
+  // The antenna turns in this hole, at the end away from the logic board. The arrow covers it
+  sketch pivot_plan on panel.top { pivot_hole = circle(d: 13 mm, center: [-62 mm, 38 mm]) }
+  pivot_hole = cut(pivot_plan)
+  frame pivot = place(origin: [-62 mm, 38 mm, 113 mm + t], z: [1, 0, 0], x: [0, 1, 0])
+  frame seat = place(origin: [0, 0, 0], z: [0, 0, 1], x: [0, 1, 0])
+}

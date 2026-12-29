@@ -1,0 +1,736 @@
+{
+ "title": "Build it",
+ "about": "Laser cut the plywood, glue the case and fit the clock",
+ "show": "build",
+ "format": "4.162",
+ "cut": {
+  "laser": {
+   "sheet": [
+    "600 mm",
+    "400 mm"
+   ],
+   "kerf": "0.15 mm"
+  }
+ },
+ "inputs": [
+  "4 mm <= main.t <= 6 mm",
+  "main.lean = 6 deg"
+ ],
+ "buy": [
+  {
+   "name": "{material} sheet, 600 × 400 mm",
+   "parts": [
+    "cheek.part",
+    "front_panel.part",
+    "back_panel.part",
+    "top_panel.part",
+    "bottom_panel.part",
+    "front_rail.part",
+    "rear_clamp.part",
+    "board_rack.part",
+    "button_cap.part",
+    "button_core.part",
+    "button_flange.part",
+    "screw_block.part",
+    "nut_block.part",
+    "knob.part",
+    "pointer.part",
+    "carrier_base.part",
+    "head_plate.part",
+    "saddle.part"
+   ],
+   "note": "{main.t as length} thick, laser grade (interior glue). Measure it before you cut.",
+   "count": "{sheets}",
+   "inputs": [
+    "material = Birch plywood or MDF"
+   ]
+  },
+  {
+   "name": "{material} sheet",
+   "parts": [
+    "pane.part"
+   ],
+   "note": "3 mm thick, at least 220 × 90 mm. Dark red also suits red digits.",
+   "count": 1,
+   "inputs": [
+    "material = Smoked acrylic"
+   ]
+  },
+  {
+   "name": "Beech dowel, 8 mm",
+   "note": "At least 150 mm long, for the four buttons",
+   "count": 1
+  },
+  {
+   "name": "Beech dowel, 3 mm",
+   "note": "At least 60 mm long, for the two antenna pins",
+   "count": 1
+  },
+  {
+   "name": "Wood glue",
+   "count": 1
+  },
+  {
+   "name": "Superglue",
+   "note": "A few drops, for the nuts",
+   "count": 1
+  },
+  {
+   "name": "Clear oil or hard-wax finish",
+   "count": 1
+  },
+  {
+   "name": "Sandpaper, 180 and 240 grit",
+   "count": 1
+  },
+  {
+   "name": "40-way ribbon cable, two 2×20 sockets",
+   "note": "2.54 mm pitch, about 200 mm, so that the back can lie beside the case",
+   "count": 1
+  },
+  {
+   "name": "Thin three-core cable",
+   "note": "About 400 mm, for the antenna module",
+   "count": 1
+  },
+  {
+   "name": "Two-core cable",
+   "note": "About 300 mm, for the power socket",
+   "count": 1
+  },
+  {
+   "name": "Cable ties, 2.5 mm wide",
+   "note": "Plastic, with no metal tooth",
+   "count": 2
+  },
+  {
+   "name": "Double-sided foam tape",
+   "count": 1
+  },
+  {
+   "name": "Heat-shrink tube, 3 mm and 6 mm",
+   "note": "For the power socket's solder joints",
+   "count": 1
+  },
+  {
+   "name": "Regulated 9 V DC adapter, 1 A or less",
+   "note": "5.5 × 2.1 mm plug, center positive. CE marked, from a known brand.",
+   "count": 1
+  }
+ ],
+ "tools": [
+  "Laser cutter, or a cutting service",
+  "Caliper",
+  "Fine saw and miter box",
+  "Ruler and pencil",
+  "Square",
+  "4 to 6 clamps, or strong tape",
+  "Soldering iron",
+  "Flat screwdriver for the M3 screws",
+  "Multimeter",
+  "Fume extraction for the laser, and a dust mask for sanding"
+ ],
+ "before": [
+  {
+   "title": "Measure your parts first",
+   "note": "Set these in Parts before you cut:\nPlywood thickness (the slots are cut to it)\nDigit height above the board\nButton switch height\nAntenna rod diameter and length\nPower socket hole\nThe design's values for them are guesses.",
+   "do": {
+    "tool": "calipers",
+    "scrap": [
+     "100 mm",
+     "60 mm",
+     "{main.t}",
+     "plywood"
+    ],
+    "on": "right"
+   }
+  }
+ ],
+ "making": [
+  {
+   "parts": [
+    "button_cap.part"
+   ],
+   "inputs": [
+    "method = laser"
+   ],
+   "steps": [
+    {
+     "title": "Cut the button caps",
+     "do": "laser_cutter"
+    },
+    {
+     "title": "Round the caps' front edges",
+     "note": "Rub each one on 180 grit, then 240.",
+     "do": {
+      "tool": "sandpaper",
+      "on": "edges(disc.top)"
+     }
+    }
+   ]
+  },
+  {
+   "parts": [
+    "dowel.part"
+   ],
+   "inputs": [
+    "method = Saw"
+   ],
+   "steps": [
+    {
+     "title": "Mark the 8 mm dowel",
+     "note": "Four pieces, {dowel.length as length:1} each.",
+     "do": {
+      "tool": "ruler",
+      "on": "ends"
+     }
+    },
+    {
+     "title": "Saw the button dowels",
+     "note": "Hold the long end in the miter box.\nSand the cuts flat. A piece that is too long keeps its switch pressed.",
+     "do": {
+      "tool": "backsaw",
+      "on": "ends",
+      "in": "miter_box"
+     }
+    }
+   ]
+  },
+  {
+   "parts": [
+    "pin.part"
+   ],
+   "inputs": [
+    "method = Saw"
+   ],
+   "steps": [
+    {
+     "title": "Mark the 3 mm dowel",
+     "note": "Two pieces, {pin.length as length} each.",
+     "do": {
+      "tool": "ruler",
+      "on": "ends"
+     }
+    },
+    {
+     "title": "Saw the antenna pins",
+     "note": "Round the ends a little with sandpaper.",
+     "do": {
+      "tool": "backsaw",
+      "on": "ends",
+      "in": "miter_box"
+     }
+    }
+   ]
+  }
+ ],
+ "steps": [
+  {
+   "title": "Try the case together dry",
+   "note": "Use no glue yet. If a tab is tight, sand it lightly.\nSand off the laser's soot where glue will go.",
+   "do": {
+    "tool": "dry_fit",
+    "on": [
+     "bottom_panel",
+     "front_panel",
+     "top_panel",
+     "left_cheek",
+     "right_cheek"
+    ]
+   }
+  },
+  {
+   "title": "Glue the rails into the floor",
+   "note": "Wide steps face the front.\nCheck that they stand square.",
+   "moves": [
+    {
+     "add": [
+      "left_front_rail",
+      "right_front_rail"
+     ],
+     "on": "bottom_panel",
+     "from": [
+      0,
+      0.10453,
+      0.99452
+     ],
+     "glue": true
+    }
+   ]
+  },
+  {
+   "title": "Rest the window on the rails",
+   "note": "Peel off its film first and wipe it.\nIt sits in the steps with no glue. You can't take it out later.",
+   "moves": [
+    {
+     "add": "pane",
+     "on": "right_front_rail",
+     "from": [
+      0,
+      -0.99452,
+      0.10453
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Glue on the front panel",
+   "note": "Put a little glue on the rails and the bottom notches.\nKeep it off the window.",
+   "moves": [
+    {
+     "add": "front_panel",
+     "on": "bottom_panel",
+     "from": [
+      0,
+      -0.99452,
+      0.10453
+     ],
+     "glue": true
+    }
+   ]
+  },
+  {
+   "title": "Glue on the top panel",
+   "note": "The round antenna hole goes on the left, seen from the front.",
+   "moves": [
+    {
+     "add": "top_panel",
+     "on": "front_panel",
+     "from": [
+      0,
+      0.10453,
+      0.99452
+     ],
+     "glue": true
+    }
+   ]
+  },
+  {
+   "title": "Glue on the two sides",
+   "note": "Clamp across the case.\nMeasure both diagonals of the open back. Shift it until they match.\nWipe off extra glue and let it dry.",
+   "moves": [
+    {
+     "add": "left_cheek",
+     "on": "bottom_panel",
+     "from": "-x",
+     "glue": true
+    },
+    {
+     "add": "right_cheek",
+     "on": "bottom_panel",
+     "from": "+x",
+     "glue": true
+    },
+    {
+     "tool": "bar_clamps",
+     "on": "all"
+    }
+   ]
+  },
+  {
+   "title": "Glue up the corner blocks",
+   "note": "Glue each nut block to a screw block, with edges flush.\nFix the nut with a tiny drop of superglue. Keep its thread clean.",
+   "moves": [
+    {
+     "add": "back_nuts",
+     "on": "nut_blocks",
+     "from": [
+      0,
+      0.99452,
+      -0.10453
+     ]
+    },
+    {
+     "add": "nut_blocks",
+     "on": "screw_blocks",
+     "from": [
+      0,
+      -0.99452,
+      0.10453
+     ],
+     "glue": true
+    }
+   ]
+  },
+  {
+   "title": "Glue the blocks into the corners",
+   "note": "Use the bare back panel as a jig. Screw the blocks loosely to it, with the nuts to the inside.\nPut glue only on the sides that touch the case.\nPush the back in, tighten and let it dry. Then take it out.",
+   "moves": [
+    {
+     "add": "screw_blocks",
+     "on": "top_panel",
+     "from": [
+      0,
+      0.99452,
+      -0.10453
+     ],
+     "glue": true
+    }
+   ]
+  },
+  {
+   "title": "Glue holders to the back panel",
+   "note": "The two tall clamps go at the ends, and the two slotted racks between them.\nKeep all four square to the panel.",
+   "moves": [
+    {
+     "add": [
+      "left_rear_clamp",
+      "right_rear_clamp",
+      "left_board_rack",
+      "right_board_rack"
+     ],
+     "on": "back_panel",
+     "from": [
+      0,
+      -0.99452,
+      0.10453
+     ],
+     "glue": true
+    }
+   ]
+  },
+  {
+   "title": "Glue up the four buttons",
+   "note": "Onto each dowel: cap, ring, then the wide flange.\nThe cap covers the dowel's end.",
+   "moves": [
+    {
+     "add": "caps",
+     "on": "dowels",
+     "from": [
+      0,
+      -0.99452,
+      0.10453
+     ],
+     "glue": true
+    },
+    {
+     "add": "cores",
+     "on": "caps",
+     "from": [
+      0,
+      0.99452,
+      -0.10453
+     ],
+     "glue": true
+    },
+    {
+     "add": "flanges",
+     "on": "cores",
+     "from": [
+      0,
+      0.99452,
+      -0.10453
+     ],
+     "glue": true
+    }
+   ]
+  },
+  {
+   "title": "Glue up the antenna carrier",
+   "note": "Glue the two saddles into the carrier.\nPut the nylon screw through, then glue the small plate over its head.\nGlue in the two pins. Their tops stand level with the arrow's top.",
+   "moves": [
+    {
+     "add": [
+      "saddle_1",
+      "saddle_2"
+     ],
+     "on": "carrier",
+     "from": [
+      0,
+      -0.10453,
+      -0.99452
+     ],
+     "glue": true
+    },
+    {
+     "add": "clamp_screw",
+     "on": "carrier",
+     "from": [
+      0,
+      -0.10453,
+      -0.99452
+     ]
+    },
+    {
+     "add": "head_plate",
+     "on": "carrier",
+     "from": [
+      0,
+      -0.10453,
+      -0.99452
+     ],
+     "glue": true
+    },
+    {
+     "add": [
+      "pin_1",
+      "pin_2"
+     ],
+     "on": "carrier",
+     "from": [
+      0,
+      0.10453,
+      0.99452
+     ],
+     "glue": true
+    }
+   ]
+  },
+  {
+   "title": "Glue the nut into the knob",
+   "note": "Nut flush with the knob's underside.\nUse superglue on its flats, not its thread.",
+   "moves": [
+    {
+     "add": "knob_nut",
+     "on": "knob",
+     "from": [
+      0,
+      -0.10453,
+      -0.99452
+     ],
+     "by": "press",
+     "with": "hand"
+    }
+   ]
+  },
+  {
+   "title": "Oil the wood",
+   "note": "Oily rags can catch fire by themselves. Dry them flat outdoors.\nSand the outside with 240 grit, then rub on a thin coat. Keep it off the window.",
+   "do": {
+    "tool": "rag",
+    "on": [
+     "left_cheek",
+     "right_cheek",
+     "top_panel",
+     "front_panel",
+     "back_panel"
+    ]
+   }
+  },
+  {
+   "title": "Fit the antenna to the carrier",
+   "note": "Solder the three-core cable to the module, then tape it under the small plate.\nLay the rod in the saddles and tie it through the small holes. Don't squeeze the winding.",
+   "moves": [
+    {
+     "add": "receiver",
+     "on": "head_plate",
+     "from": [
+      0,
+      -0.10453,
+      -0.99452
+     ]
+    },
+    {
+     "add": "antenna",
+     "on": "saddle_1",
+     "from": [
+      0,
+      -0.10453,
+      -0.99452
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Drop in the four buttons",
+   "note": "Lay the case on its face, on two books, so that the buttons can hang through.",
+   "moves": [
+    {
+     "on": "front_panel",
+     "up": "+y"
+    },
+    {
+     "add": "dowels",
+     "on": "front_panel",
+     "from": [
+      0,
+      0.99452,
+      -0.10453
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Fit the display board",
+   "note": "Before it goes in, solder the two-core cable to its back:\n+ to F3's pad 2, the end nearer the board's top edge. Not to IC5: that skips the fuse and reverse protection.\n– to IC5's large tab (ground).\nPlug in the ribbon. Slide the board straight in, onto the rails' ledges and under their small roofs.\nPress each button: it must click and spring back.",
+   "moves": [
+    {
+     "add": [
+      "digit_1",
+      "digit_2",
+      "digit_3",
+      "digit_4"
+     ],
+     "on": "display_board",
+     "from": [
+      0,
+      -0.99452,
+      0.10453
+     ]
+    },
+    {
+     "add": "display_board",
+     "on": "right_front_rail",
+     "from": [
+      0,
+      0.99452,
+      -0.10453
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Hang the antenna under the top",
+   "note": "Hold the carrier inside, with its screw and pins up through the round hole.\nPut the arrow over the pins, then screw on the knob.",
+   "moves": [
+    {
+     "on": "front_panel",
+     "up": "+z"
+    },
+    {
+     "add": "carrier",
+     "on": "top_panel",
+     "from": [
+      0,
+      0.99452,
+      -0.10453
+     ],
+     "slide": [
+      0,
+      "-2.3 mm",
+      "-21.9 mm"
+     ]
+    },
+    {
+     "add": "pointer",
+     "on": "top_panel",
+     "from": [
+      0,
+      0.10453,
+      0.99452
+     ]
+    },
+    {
+     "add": "knob",
+     "on": "pointer",
+     "from": [
+      0,
+      0.10453,
+      0.99452
+     ],
+     "by": "screw",
+     "with": "hand"
+    }
+   ]
+  },
+  {
+   "title": "Fit the power socket and logic board",
+   "note": "Fix the socket with its nut.\nSlide the board down into the racks, chip side to the front.",
+   "moves": [
+    {
+     "add": "dc_jack",
+     "on": "back_panel",
+     "from": [
+      0,
+      0.99452,
+      -0.10453
+     ]
+    },
+    {
+     "add": "logic_board",
+     "on": "right_board_rack",
+     "from": [
+      0,
+      0.10453,
+      0.99452
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Connect the wires",
+   "note": "Unplugged from the mains:\nSocket: solder the + wire to the center contact and – to the sleeve. Cover both joints with heat-shrink.\nRibbon: pin 1 to pin 1. Backwards, it shorts 5 V to ground.\nAntenna, at JP4: 1 or 3 ground, 2 signal, 4 or 5 is 3.3 V. Check that your module takes 3.3 V.",
+   "show": [
+    "back_panel",
+    "logic_board",
+    "display_board"
+   ],
+   "do": {
+    "tool": "soldering_iron",
+    "on": "dc_jack"
+   }
+  },
+  {
+   "title": "Test it before you close the back",
+   "note": "With a meter, check for no short from + to –, or from 5 V to ground. Check the adapter's polarity.\nPower it and measure the current. F3 is drawn as 62 mA, which may blow: fit a fuse just above what you measure, and never bridge it.\nStay with it for the first hour. Unplug it if anything smells or gets too hot to touch.",
+   "show": [
+    "back_panel",
+    "logic_board",
+    "display_board"
+   ]
+  },
+  {
+   "title": "Screw on the back",
+   "note": "Check that no wire is caught, and that the antenna turns freely.\nTighten gently: the nuts sit in wood.",
+   "moves": [
+    {
+     "add": "back_panel",
+     "on": "screw_blocks",
+     "from": [
+      0,
+      0.99452,
+      -0.10453
+     ]
+    },
+    {
+     "add": "back_screws",
+     "on": "back_panel",
+     "from": [
+      0,
+      0.99452,
+      -0.10453
+     ],
+     "by": "screw",
+     "with": "screwdriver"
+    }
+   ]
+  },
+  {
+   "title": "Stick on the rubber feet",
+   "moves": [
+    {
+     "add": [
+      "left_front_pad",
+      "left_rear_pad"
+     ],
+     "on": "left_cheek",
+     "from": [
+      0,
+      -0.10453,
+      -0.99452
+     ]
+    },
+    {
+     "add": [
+      "right_front_pad",
+      "right_rear_pad"
+     ],
+     "on": "right_cheek",
+     "from": [
+      0,
+      -0.10453,
+      -0.99452
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Aim the antenna",
+   "note": "Loosen the knob and point the arrow at Frankfurt in Germany.\nTurn it until reception is steady, then tighten.\nKeep it away from chargers and screens.",
+   "do": {
+    "tool": "hand",
+    "on": "knob"
+   }
+  }
+ ]
+}

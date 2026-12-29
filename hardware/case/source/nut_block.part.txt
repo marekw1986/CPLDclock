@@ -1,0 +1,16 @@
+partdown 3
+part "Nut block" {
+  material "Birch plywood" (density: 680 kg/m3)
+  color "#dcbf94"
+  made by laser then glue
+  or made by cnc_router, material "Birch plywood" (density: 680 kg/m3)
+  or made by laser, material "MDF" (density: 750 kg/m3)
+  param t = 5 mm in 4..6 mm "Plywood thickness"
+  // Holds the M3 nut so it cannot turn
+  sketch plan on xy { outline = rect(12 mm, 12 mm) - ngon(6, across: 5.6 mm) }
+  disc = extrude(plan, t)
+
+  frame base = place(disc.bottom, at: [0, 0], x: [0, 1, 0])
+  frame face = place(disc.top, at: [0, 0], x: [0, 1, 0])
+
+}

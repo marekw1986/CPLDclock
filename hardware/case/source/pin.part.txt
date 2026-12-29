@@ -1,0 +1,12 @@
+partdown 3
+part "Turning pin" {
+  material "Beech" (density: 720 kg/m3)
+  color "#d3ad7c"
+  made by saw
+  designation "Beech dowel 3 mm, cut to {length:mm}"
+  param length = 15 mm in 10..25 mm "Length"
+  sketch plan on xy { outline = circle(d: 3 mm) }
+  rod = extrude(plan, length)
+  frame end = place(rod.top, at: [0, 0], x: [0, 1, 0])
+  frame base = place(rod.bottom, at: [0, 0], x: [0, 1, 0])
+}

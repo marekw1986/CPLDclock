@@ -1,0 +1,48 @@
+partdown 3
+part "Side cheek" {
+  material "Birch plywood" (density: 680 kg/m3)
+  color "#dcbf94"
+  made by laser then glue
+  or made by cnc_router, material "Birch plywood" (density: 680 kg/m3)
+  or made by laser, material "MDF" (density: 750 kg/m3)
+  param t = 5 mm in 4..6 mm "Plywood thickness"
+  param digit = 16 mm in 12..20 mm "Digit height above the board"
+  param lean = 6 deg in 4..14 deg "How far the clock leans back"
+  let back_face = 72 mm
+  let face_in = digit + 0.5 mm + 3 mm
+  let face_out = face_in + t
+  let y0 = -face_out - t
+  let y1 = back_face + t + 2 mm
+  let ztop = 113 mm + t + 2.5 mm
+  let zrear = -13 mm - t - 4 mm
+  let arch_top = -13 mm - t - 4.5 mm
+  let grow = tan(lean)
+  // why: keeps the clock from tipping onto its back when its top edge is shoved
+  param heel = 45 mm in 20..70 mm "Rear foot length"
+  // why: keeps it from tipping onto its face when pushed from behind
+  param toe = 35 mm in 15..60 mm "Front foot length"
+  let y3 = y0 - toe
+  let z3 = zrear + (y3 - y1) * grow
+  let y2 = y1 + heel
+  let z2 = zrear + heel * grow
+
+  // The bottom edge lies on the table, so this outline sets the lean
+  sketch side_view on yz {
+    body = polygon([[y3, z3], [y2, z2], [y2, z2 + 11 mm], [y1, z2 + 19 mm], [y1, ztop], [y0, ztop], [y0, z3 + 23 mm], [y3, z3 + 11 mm]], corner: [3 mm, 3 mm, 5 mm, 16 mm, 16 mm, 16 mm, 16 mm, 5 mm])
+    // Opens an arch that leaves two feet and lets cool air in
+    arch = polygon([[-9 mm, zrear + (-9 mm - y1) * grow - 1 mm], [60 mm, zrear + (60 mm - y1) * grow - 1 mm], [54 mm, arch_top], [-1 mm, arch_top]], corner: [0, 0, 1.5 mm, 3 mm])
+    outline = body - arch
+  }
+  cheek = extrude(side_view, t, from: 109 mm)
+
+  // Slots that show the ends of the top, bottom and front panels
+  sketch slots_plan on yz {
+    flat_slots = repeat(rect(16 mm, t), at: [[-3 mm, 113 mm + t / 2], [52 mm, 113 mm + t / 2], [-3 mm, -13 mm - t / 2], [52 mm, -13 mm - t / 2]])
+    front_slots = repeat(rect(t, 20 mm), at: [[-face_in - t / 2, 25 mm], [-face_in - t / 2, 80 mm]])
+  }
+  slots = cut(slots_plan)
+  // Rubber strips go here
+  frame front_pad = place(origin: [109 mm + t / 2, y3 + 13 mm, zrear + (y3 + 13 mm - y1) * grow], z: [0, sin(lean), -cos(lean)], x: [0, cos(lean), sin(lean)])
+  frame rear_pad = place(origin: [109 mm + t / 2, y2 - 13 mm, zrear + (heel - 13 mm) * grow], z: [0, sin(lean), -cos(lean)], x: [0, cos(lean), sin(lean)])
+  frame seat = place(origin: [0, 0, 0], z: [0, 0, 1], x: [0, 1, 0])
+}

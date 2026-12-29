@@ -1,0 +1,37 @@
+partdown 3
+part "Bottom panel" {
+  material "Birch plywood" (density: 680 kg/m3)
+  color "#dcbf94"
+  made by laser then glue
+  or made by cnc_router, material "Birch plywood" (density: 680 kg/m3)
+  or made by laser, material "MDF" (density: 750 kg/m3)
+  param t = 5 mm in 4..6 mm "Plywood thickness"
+  param digit = 16 mm in 12..20 mm "Digit height above the board"
+  let back_face = 72 mm
+  let face_in = digit + 0.5 mm + 3 mm
+  let face_out = face_in + t
+  let z0 = -13 mm - t
+
+  // Panel with tabs that go through the cheeks
+  sketch plan on xy(z0) {
+    slab = rect(218 mm, face_out + back_face + t, center: [0, (back_face + t - face_out) / 2])
+    tabs = repeat(rect(218 mm + 2 * t, 16 mm), at: [[0, -3 mm], [0, 52 mm]])
+    // Notches for the tabs of the front panel
+    notches = repeat(rect(24 mm, t), at: [[-65 mm, -face_in - t / 2], [0, -face_in - t / 2], [65 mm, -face_in - t / 2]])
+    outline = slab + tabs - notches
+  }
+  panel = extrude(plan, t)
+
+  // Slots for the front rails
+  sketch holder_slots on panel.top {
+    rail_slots = repeat(rect(t, 10 mm), at: [[-103 mm, -9 mm], [103 mm, -9 mm]])
+  }
+  holder_cut = cut(holder_slots)
+
+  // Cool air comes in here
+  sketch vents_plan on panel.top {
+    vents = repeat(slot(from: [0, 10 mm], to: [0, 38 mm], width: 4 mm), at: plot(i, from: 0, to: 9, count: 10, at: [(i - 4.5) * 14 mm, 0]))
+  }
+  vents = cut(vents_plan)
+  frame seat = place(origin: [0, 0, 0], z: [0, 0, 1], x: [0, 1, 0])
+}

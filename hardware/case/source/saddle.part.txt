@@ -1,0 +1,21 @@
+partdown 3
+part "Antenna saddle" {
+  material "Birch plywood" (density: 680 kg/m3)
+  color "#dcbf94"
+  made by laser then glue
+  or made by cnc_router, material "Birch plywood" (density: 680 kg/m3)
+  or made by laser, material "MDF" (density: 750 kg/m3)
+  param t = 5 mm in 4..6 mm "Plywood thickness"
+  param rod_d = 10 mm in 6..12 mm "Antenna rod diameter"
+  let axis_z = t + 12 mm
+  // Open cradle for the rod, with a hole for a cable tie. It hangs upside down
+  sketch side_view on yz {
+    body = rect(20 mm, axis_z + 3 mm, center: [0, (axis_z + 3 mm) / 2], corner: [0, 0, 3 mm, 3 mm])
+    tab = rect(10 mm, t + 1 mm, center: [0, -(t - 1 mm) / 2])
+    notch = slot(from: [0, axis_z], to: [0, axis_z + 30 mm], width: rod_d + 0.4 mm)
+    tie = circle(d: 3.4 mm, center: [0, axis_z - 9.5 mm])
+    outline = body + tab - notch - tie
+  }
+  plate = extrude(side_view, t, both: true)
+  frame seat = place(origin: [0, 0, 0], z: [0, 0, 1], x: [0, 1, 0])
+}

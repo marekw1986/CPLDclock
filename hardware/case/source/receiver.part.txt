@@ -1,0 +1,15 @@
+partdown 3
+part "DCF77 receiver board" {
+  material "FR4" (density: 1900 kg/m3)
+  color "#1f6b45"
+  bought
+  designation "DCF77 receiver module, sold with its antenna"
+  // rough: a common small module
+  sketch plan on xy(1 mm) { outline = rect(34 mm, 16 mm) }
+  board = extrude(plan, 1.6 mm)
+  sketch pad_plan on xy { pad = rect(24 mm, 10 mm) }
+  pad = extrude(pad_plan, 1.5 mm)
+  sketch chip_plan on board.top { chip = rect(5 mm, 4 mm) }
+  chip = extrude(chip_plan, 1.5 mm)
+  frame seat = place(origin: [0, 0, 0], z: [0, 0, 1], x: [0, 1, 0])
+}
