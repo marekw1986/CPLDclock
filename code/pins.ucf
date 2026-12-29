@@ -1,6 +1,7 @@
 NET "MainClk"		LOC = P23;
 #NET "Rst"		LOC = P99;
-#NET "DCF"		LOC = P46;
+NET "DCF"		LOC = P46 | SCHMITT_TRIGGER;
+# open-collector receiver modules: add "| PULLUP" above or fit an external pull-up
 #
 NET "KEY1"		LOC = P96;
 NET "KEY2"		LOC = P97;

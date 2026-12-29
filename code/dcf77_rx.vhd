@@ -7,7 +7,8 @@
 -- the field-capture process the same way minutes/hours are done.
 --
 -- Validation performed before a result is ever offered to the outside world:
---   1) bit 0 must be '0', bit 20 must be '1'          (frame structure)
+--   1) bit 0 must be '0', bit 20 must be '1', and exactly 59 bits must have
+--      been received since the previous minute mark   (frame structure)
 --   2) even parity over minute field and hour field   (per-frame integrity)
 --   3) pulse width must fall in a sane window          (rejects glitches)
 --   4) NEW frame time must equal PREVIOUS frame time + 1 minute, BCD-correct,
@@ -72,6 +73,7 @@ architecture Behavioral of DCF77Rx is
 	signal hour_par_acc   : STD_LOGIC := '0';  -- running XOR over bits 29-35
 	signal bit0_ok        : STD_LOGIC := '0';
 	signal start_ok       : STD_LOGIC := '0';
+	signal len_ok         : STD_LOGIC;         -- bits 1..58 all seen
 
 	-- ===== frame result / two-frame comparison =====
 	signal frame_ok        : STD_LOGIC := '0';
@@ -87,37 +89,37 @@ architecture Behavioral of DCF77Rx is
 
 	-- BCD minute+1 (mod 60)
 	function bcd_min_plus1(m : STD_LOGIC_VECTOR(7 downto 0)) return STD_LOGIC_VECTOR is
-		variable units, tens : integer range 0 to 15;
+		variable u, t : integer range 0 to 15;
 	begin
-		units := to_integer(unsigned(m(3 downto 0)));
-		tens  := to_integer(unsigned(m(7 downto 4)));
-		if units = 9 then
-			units := 0;
-			if tens = 5 then
-				tens := 0;
+		u := to_integer(unsigned(m(3 downto 0)));
+		t  := to_integer(unsigned(m(7 downto 4)));
+		if u = 9 then
+			u := 0;
+			if t = 5 then
+				t := 0;
 			else
-				tens := tens + 1;
+				t := t + 1;
 			end if;
 		else
-			units := units + 1;
+			u := u + 1;
 		end if;
-		return std_logic_vector(to_unsigned(tens,4)) & std_logic_vector(to_unsigned(units,4));
+		return std_logic_vector(to_unsigned(t,4)) & std_logic_vector(to_unsigned(u,4));
 	end function;
 
 	-- BCD hour+1 (mod 24)
 	function bcd_hour_plus1(h : STD_LOGIC_VECTOR(7 downto 0)) return STD_LOGIC_VECTOR is
-		variable units, tens : integer range 0 to 15;
+		variable u, t : integer range 0 to 15;
 	begin
-		units := to_integer(unsigned(h(3 downto 0)));
-		tens  := to_integer(unsigned(h(7 downto 4)));
-		if tens = 2 and units = 3 then
-			units := 0; tens := 0;
-		elsif units = 9 then
-			units := 0; tens := tens + 1;
+		u := to_integer(unsigned(h(3 downto 0)));
+		t  := to_integer(unsigned(h(7 downto 4)));
+		if t = 2 and u = 3 then
+			u := 0; t := 0;
+		elsif u = 9 then
+			u := 0; t := t + 1;
 		else
-			units := units + 1;
+			u := u + 1;
 		end if;
-		return std_logic_vector(to_unsigned(tens,4)) & std_logic_vector(to_unsigned(units,4));
+		return std_logic_vector(to_unsigned(t,4)) & std_logic_vector(to_unsigned(u,4));
 	end function;
 
 begin
@@ -227,6 +229,7 @@ begin
 	end process;
 
 	-- ===================== 4) frame finalize + two-frame consistency check =====================
+	len_ok   <= '1' when bitindex = 59 else '0';
 	minreg8  <= '0' & minreg;
 	hourreg8 <= "00" & hourreg;
 
@@ -241,9 +244,9 @@ begin
 
 			if bitvalid = '1' and is_bit0 = '1' then
 				-- this edge starts a new frame => the PREVIOUS frame is now complete
-				frame_ok <= bit0_ok and start_ok and (min_par_acc = '0') and (hour_par_acc = '0');
+				frame_ok <= bit0_ok and start_ok and len_ok and (not min_par_acc) and (not hour_par_acc);
 
-				if (bit0_ok and start_ok and (min_par_acc = '0') and (hour_par_acc = '0')) = '1' then
+				if (bit0_ok and start_ok and len_ok and (not min_par_acc) and (not hour_par_acc)) = '1' then
 					if have_prev = '1' then
 						if (minreg8 = expected_min) and (hourreg8 = expected_hour) then
 							consistent <= '1';

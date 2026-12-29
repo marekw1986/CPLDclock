@@ -1,10 +1,13 @@
 ----------------------------------------------------------------------------------
--- bcdcnt60_ld : same behaviour as your existing bcdcnt60, plus a synchronous
--- parallel load input. Use this in place of bcdcnt60 for "mincount" only -
--- "seccount" doesn't need arbitrary load, it's handled via the existing
--- rst/secrst path instead (see clock_dcf.vhd).
+-- bcdcnt60_ld : synchronous BCD 00..59 counter with count enable and parallel
+-- load. Used for both seconds and minutes.
 --
--- load has priority over normal counting on the same clkin edge.
+-- All counters run on one common clock (F8ms); "ce" is a one-clock enable
+-- pulse that advances the counter, "clkout" is a combinational carry that is
+-- high for the clock in which the counter wraps 59 -> 00 (feed it into the
+-- next counter's ce).
+--
+-- load has priority over counting and suppresses the carry.
 ----------------------------------------------------------------------------------
 library IEEE;
 use IEEE.STD_LOGIC_1164.ALL;
@@ -12,44 +15,42 @@ use IEEE.NUMERIC_STD.ALL;
 
 entity bcdcnt60_ld is
 	port (
-		clkin   : in  STD_LOGIC;
-		rst     : in  STD_LOGIC;
+		clk     : in  STD_LOGIC;
+		ce      : in  STD_LOGIC;
 		load    : in  STD_LOGIC;
-		loadval : in  STD_LOGIC_VECTOR(7 downto 0); -- (7:4)=tens 0-5, (3:0)=units 0-9
+		loadval : in  STD_LOGIC_VECTOR(7 downto 0); -- (7:4)=tens_d 0-5, (3:0)=ones_d 0-9
 		clkout  : out STD_LOGIC;
 		val     : out STD_LOGIC_VECTOR(7 downto 0)
 	);
 end bcdcnt60_ld;
 
 architecture Behavioral of bcdcnt60_ld is
-	signal units, tens : unsigned(3 downto 0) := (others => '0');
-	signal co : STD_LOGIC := '0';
+	signal ones_d, tens_d : unsigned(3 downto 0) := (others => '0');
+	signal tc : STD_LOGIC;
 begin
-	process(clkin, rst)
+	tc <= '1' when (ones_d = 9 and tens_d = 5) else '0';
+
+	process(clk)
 	begin
-		if rst = '1' then
-			units <= (others => '0');
-			tens  <= (others => '0');
-			co    <= '0';
-		elsif rising_edge(clkin) then
-			co <= '0';
+		if rising_edge(clk) then
 			if load = '1' then
-				units <= unsigned(loadval(3 downto 0));
-				tens  <= unsigned(loadval(7 downto 4));
-			elsif units = 9 then
-				units <= (others => '0');
-				if tens = 5 then
-					tens <= (others => '0');
-					co   <= '1';
+				ones_d <= unsigned(loadval(3 downto 0));
+				tens_d  <= unsigned(loadval(7 downto 4));
+			elsif ce = '1' then
+				if ones_d = 9 then
+					ones_d <= (others => '0');
+					if tens_d = 5 then
+						tens_d <= (others => '0');
+					else
+						tens_d <= tens_d + 1;
+					end if;
 				else
-					tens <= tens + 1;
+					ones_d <= ones_d + 1;
 				end if;
-			else
-				units <= units + 1;
 			end if;
 		end if;
 	end process;
 
-	val    <= std_logic_vector(tens) & std_logic_vector(units);
-	clkout <= co;
+	val    <= std_logic_vector(tens_d) & std_logic_vector(ones_d);
+	clkout <= ce and tc and not load;
 end Behavioral;
