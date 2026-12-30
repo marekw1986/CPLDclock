@@ -4,6 +4,9 @@ Laser-cut case for 5 mm birch plywood, about 228 mm wide, 155 mm tall and 190 mm
 with a smoked acrylic window. The DCF77 antenna rod hangs inside under the top panel;
 the arrow on top turns it ±90° and the knob locks it. Point the arrow at Frankfurt.
 
+The logic board plugs straight onto the back of the display board, chip side to it, and
+the two go in as one. The back comes off with four screws to reach the JTAG header.
+
 ![Preview](preview.png)
 
 ## Files
@@ -26,7 +29,8 @@ These sizes are guesses, because the board files don't give them:
 | Button switch height | 4.3 mm |
 | Antenna rod | 10 x 60 mm |
 | Antenna receiver board | 34 x 16 mm |
-| Connector height | 8.5 mm |
+| Gap between the two boards, plugged together | 11 mm |
+| Height of the logic board's rear connectors | 8.5 mm |
 | Power socket hole | 11 mm |
 
 Cut a small test joint first.
@@ -37,7 +41,8 @@ Cut a small test joint first.
   top edge), and - to ground. Do not use IC5 pin 1: it bypasses the fuse and Q4.
 - F3 is drawn as 62 mA, which may be too small. Measure the current, fit a fuse rated
   just above it, and never bridge it.
-- Connect the ribbon cable pin 1 to pin 1. Reversed, it shorts 5 V to ground.
+- Solder that wire before plugging the boards together: the logic board covers F3.
+- Check that all 40 pins line up before powering it. One row or pin off can short 5 V.
 
 The design has not been built yet. Have someone qualified check it, especially the power
 wiring, before use.

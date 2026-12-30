@@ -9,7 +9,7 @@ part "Back panel" {
   param jack_d = 11 mm in 7..14 mm "Power socket hole"
   let back_face = 72 mm
 
-  // Lifts out after four screws, bringing the clamps, the logic board and the power socket with it
+  // Lifts out after four screws, bringing the clamps and the power socket with it
   sketch face on xz(-back_face - t) { outline = rect(217.4 mm, 125.4 mm, center: [0, 50 mm]) }
   panel = extrude(face, t)
   screw_holes = hole(panel.back, at: [[-103 mm, back_face + t, -7 mm], [103 mm, back_face + t, -7 mm], [-103 mm, back_face + t, 107 mm], [103 mm, back_face + t, 107 mm]], d: 3.4 mm)
@@ -19,10 +19,7 @@ part "Back panel" {
   sketch openings_plan on xz(-back_face - t) {
     // Warm air from the regulator leaves here
     vents = repeat(slot(from: [0, 84 mm], to: [0, 100 mm], width: 4 mm), at: plot(i, from: -6, to: 6, count: 13, at: [i * 10 mm, 0]))
-    // Reaches the programming connector with the case closed
-    jtag = rect(14 mm, 34 mm, center: [86.6 mm, 53.3 mm], corner: 2 mm)
-    // Tabs of the logic board racks and the rear clamps
-    rack_slots = repeat(rect(t, 14 mm), at: [[22 mm, 18 mm], [88 mm, 18 mm]])
+    // Tabs of the rear clamps
     clamp_slots = repeat(rect(t, 14 mm), at: [[-103 mm, 28 mm], [-103 mm, 78 mm], [103 mm, 28 mm], [103 mm, 78 mm]])
   }
   openings = cut(openings_plan)

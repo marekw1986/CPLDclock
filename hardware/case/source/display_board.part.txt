@@ -15,8 +15,11 @@ part "Display board" {
   sketch stem_plan on xz { stems = repeat(circle(d: 3.5 mm), at: [[-90 mm, 9.5 mm], [-54.4 mm, 10.2 mm], [54.8 mm, 10.2 mm], [90.3 mm, 10.2 mm]]) }
   stems = extrude(stem_plan, switch_h)
   // rough: connectors and chips on the rear are plain blocks
-  sketch rear_plan on xz(-1.6 mm) { header = rect(50.8 mm, 5 mm, center: [0.2 mm, 7.9 mm]) }
-  rear_header = extrude(rear_plan, 8.5 mm, down: true)
+  sketch rear_plan on xz(-1.6 mm) { header = rect(50.8 mm, 5 mm, center: [0.17 mm, 7.94 mm]) }
+  rear_header = extrude(rear_plan, 2.5 mm, down: true)
+  // The fuse holder, which ends up behind the logic board
+  sketch fuse_plan on xz(-1.6 mm) { fuse = rect(5 mm, 8.9 mm, center: [5.88 mm, 62.23 mm]) }
+  fuse_holder = extrude(fuse_plan, 4 mm, down: true)
   sketch chips_plan on xz(-1.6 mm) { chips = repeat(rect(11.5 mm, 7.5 mm), at: [[-59.5 mm, 36.8 mm], [-11.3 mm, 36.8 mm], [37 mm, 36.8 mm], [85.3 mm, 36.8 mm]]) }
   chips = extrude(chips_plan, 2.6 mm, down: true)
   frame digit_1 = place(origin: [-72.35 mm, 0, 64.85 mm], z: [0, 0, 1], x: [0, 1, 0])

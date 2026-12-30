@@ -27,7 +27,6 @@
     "bottom_panel.part",
     "front_rail.part",
     "rear_clamp.part",
-    "board_rack.part",
     "button_cap.part",
     "button_core.part",
     "button_flange.part",
@@ -84,11 +83,6 @@
    "count": 1
   },
   {
-   "name": "40-way ribbon cable, two 2×20 sockets",
-   "note": "2.54 mm pitch, about 200 mm, so that the back can lie beside the case",
-   "count": 1
-  },
-  {
    "name": "Thin three-core cable",
    "note": "About 400 mm, for the antenna module",
    "count": 1
@@ -133,7 +127,7 @@
  "before": [
   {
    "title": "Measure your parts first",
-   "note": "Set these in Parts before you cut:\nPlywood thickness (the slots are cut to it)\nDigit height above the board\nButton switch height\nAntenna rod diameter and length\nPower socket hole\nThe design's values for them are guesses.",
+   "note": "Set these in Parts before you cut:\nPlywood thickness (the slots are cut to it)\nDigit height above the board\nButton switch height\nAntenna rod diameter and length\nPower socket hole\nGap between the two boards, plugged together\nThe design's values for them are guesses.",
    "do": {
     "tool": "calipers",
     "scrap": [
@@ -369,15 +363,13 @@
    ]
   },
   {
-   "title": "Glue holders to the back panel",
-   "note": "The two tall clamps go at the ends, and the two slotted racks between them.\nKeep all four square to the panel.",
+   "title": "Glue the clamps to the back panel",
+   "note": "One tall clamp goes at each end.\nKeep both square to the panel.",
    "moves": [
     {
      "add": [
       "left_rear_clamp",
-      "right_rear_clamp",
-      "left_board_rack",
-      "right_board_rack"
+      "right_rear_clamp"
      ],
      "on": "back_panel",
      "from": [
@@ -551,8 +543,8 @@
    ]
   },
   {
-   "title": "Fit the display board",
-   "note": "Before it goes in, solder the two-core cable to its back:\n+ to F3's pad 2, the end nearer the board's top edge. Not to IC5: that skips the fuse and reverse protection.\n– to IC5's large tab (ground).\nPlug in the ribbon. Slide the board straight in, onto the rails' ledges and under their small roofs.\nPress each button: it must click and spring back.",
+   "title": "Solder the power cable, then stack the boards",
+   "note": "Do this with everything unplugged, before the boards go together. The logic board covers these joints.\n+ to F3's pad 2, the end nearer the board's top edge. Not to IC5: that skips the fuse and reverse protection.\n– to IC5's large tab (ground).\nLead the + wire up past the logic board's top edge.\nPush the logic board on, chip side to the display board, its bottom edge about level with the display board's. All 40 pins must line up.",
    "moves": [
     {
      "add": [
@@ -568,6 +560,23 @@
       0.10453
      ]
     },
+    {
+     "add": "logic_board",
+     "on": "display_board",
+     "from": [
+      0,
+      0.99452,
+      -0.10453
+     ],
+     "by": "press",
+     "with": "hand"
+    }
+   ]
+  },
+  {
+   "title": "Fit the two boards",
+   "note": "Slide them straight in as one, onto the rails' ledges and under their small roofs.\nHold the display board, not the logic board.\nPress each button: it must click and spring back.",
+   "moves": [
     {
      "add": "display_board",
      "on": "right_front_rail",
@@ -624,8 +633,8 @@
    ]
   },
   {
-   "title": "Fit the power socket and logic board",
-   "note": "Fix the socket with its nut.\nSlide the board down into the racks, chip side to the front.",
+   "title": "Fit the power socket",
+   "note": "Fix the socket in the back panel with its nut.",
    "moves": [
     {
      "add": "dc_jack",
@@ -635,21 +644,12 @@
       0.99452,
       -0.10453
      ]
-    },
-    {
-     "add": "logic_board",
-     "on": "right_board_rack",
-     "from": [
-      0,
-      0.10453,
-      0.99452
-     ]
     }
    ]
   },
   {
    "title": "Connect the wires",
-   "note": "Unplugged from the mains:\nSocket: solder the + wire to the center contact and – to the sleeve. Cover both joints with heat-shrink.\nRibbon: pin 1 to pin 1. Backwards, it shorts 5 V to ground.\nAntenna, at JP4: 1 or 3 ground, 2 signal, 4 or 5 is 3.3 V. Check that your module takes 3.3 V.",
+   "note": "Unplugged from the mains:\nSocket: solder the + wire to the center contact and – to the sleeve. Cover both joints with heat-shrink.\nAntenna, at JP4: 1 or 3 ground, 2 signal, 4 or 5 is 3.3 V. Check that your module takes 3.3 V.",
    "show": [
     "back_panel",
     "logic_board",

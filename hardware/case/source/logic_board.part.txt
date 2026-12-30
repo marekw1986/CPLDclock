@@ -4,20 +4,24 @@ part "Logic board" {
   color "#1f6b45"
   bought
   designation "Your logic board, from cpld.brd"
-  
-  // Outline from cpld.brd. It stands in the two racks, chip side to the front
-  sketch face on xz(-49.6 mm) { outline = rect(72.7 mm, 67.94 mm, center: [55 mm, 48 mm]) }
+  // rough: measure the gap between your two boards when plugged together
+  param stack = 11 mm in 8..15 mm "Gap between the boards"
+  let rear = 1.6 mm + stack + 1.6 mm
+
+  // Outline from cpld.brd. It plugs onto the display board's rear connector, chip side to the front
+  sketch face on xz(-rear) { outline = rect(72.7 mm, 67.94 mm, center: [2.85 mm, 33.02 mm]) }
   board = extrude(face, 1.6 mm)
-  sketch chip_plan on board.front { chip = rect(14 mm, 14 mm, center: [51.03 mm, 50.9 mm]) }
+  sketch chip_plan on board.front { chip = rect(14 mm, 14 mm, center: [-1.12 mm, 35.88 mm]) }
   chip = extrude(chip_plan, 1.2 mm)
+  // The 2 x 20 connector carries this board, so there is no cable
+  sketch socket_plan on board.front { socket = rect(50.8 mm, 5 mm, center: [0.17 mm, 7.94 mm]) }
+  socket = extrude(socket_plan, stack - 2.5 mm)
   // rough: connectors are plain blocks
-  sketch ribbon_plan on board.front { header = rect(50.8 mm, 5 mm, center: [52.3 mm, 22.9 mm]) }
-  ribbon_header = extrude(ribbon_plan, 8.5 mm)
-  sketch rear_plan on xz(-49.6 mm) {
-    jtag = rect(9 mm, 25.4 mm, center: [86.6 mm, 53.3 mm])
-    antenna = rect(2.5 mm, 12.7 mm, center: [77.7 mm, 41.5 mm])
-    spare = rect(25.4 mm, 5 mm, center: [57.5 mm, 75 mm])
-    spare_side = rect(5 mm, 22.9 mm, center: [29.5 mm, 58 mm])
+  sketch rear_plan on xz(-rear) {
+    jtag = rect(9 mm, 25.4 mm, center: [34.45 mm, 38.34 mm])
+    antenna = rect(2.5 mm, 12.7 mm, center: [25.53 mm, 26.58 mm])
+    spare = rect(25.4 mm, 5 mm, center: [5.31 mm, 60.04 mm])
+    spare_side = rect(5 mm, 22.9 mm, center: [-22.68 mm, 43.04 mm])
   }
   rear_headers = extrude(rear_plan, 8.5 mm, down: true)
   frame seat = place(origin: [0, 0, 0], z: [0, 0, 1], x: [0, 1, 0])

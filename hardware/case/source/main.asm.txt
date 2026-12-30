@@ -10,6 +10,7 @@ assembly "Plywood case for CPLD clock" {
   param rod_d = 10 mm in 6..12 mm "Antenna rod diameter"
   param rod_length = 60 mm in 50..62 mm "Antenna rod length"
   param jack_d = 11 mm in 7..14 mm "Power socket hole"
+  param stack = 11 mm in 8..15 mm "Gap between the boards"
   let y1 = 74 mm + t
   // Lifts the leaning case so that its feet stand on the table
   let up = y1 * sin(lean) + (17 mm + t) * cos(lean) + 2 mm
@@ -41,14 +42,10 @@ assembly "Plywood case for CPLD clock" {
   joint right_front_rail_joint = fixed(right_cheek.seat, right_front_rail.seat, same_way: true)
   use left_front_rail = part("front_rail.part", t: t, digit: digit, mirror: yz)
   joint left_front_rail_joint = fixed(right_cheek.seat, left_front_rail.seat, same_way: true)
-  use right_board_rack = part("board_rack.part", t: t, at_x: 88 mm)
-  joint right_board_rack_joint = fixed(right_cheek.seat, right_board_rack.seat, same_way: true)
-  use left_board_rack = part("board_rack.part", t: t, at_x: 22 mm)
-  joint left_board_rack_joint = fixed(right_cheek.seat, left_board_rack.seat, same_way: true)
   use display_board = part("display_board.part", switch_h: switch_h)
   joint display_board_joint = fixed(right_cheek.seat, display_board.seat, same_way: true)
-  use logic_board = part("logic_board.part")
-  joint logic_board_joint = fixed(right_cheek.seat, logic_board.seat, same_way: true)
+  use logic_board = part("logic_board.part", stack: stack)
+  joint logic_board_joint = fixed(display_board.seat, logic_board.seat, same_way: true)
   use back_panel = part("back_panel.part", t: t, jack_d: jack_d)
   joint back_panel_joint = fixed(right_cheek.seat, back_panel.seat, same_way: true)
   use right_rear_clamp = part("rear_clamp.part", t: t)
