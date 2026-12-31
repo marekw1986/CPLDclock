@@ -36,6 +36,7 @@ entity clock is
 		KEY2 : in STD_LOGIC;
 		KEY3 : in STD_LOGIC;
 		KEY4 : in STD_LOGIC;
+		DCF : in STD_LOGIC;
 		DIG0 : out STD_LOGIC_VECTOR(7 DOWNTO 0);
 		DIG1 : out STD_LOGIC_VECTOR(7 DOWNTO 0);
 		DIG2 : out STD_LOGIC_VECTOR(7 DOWNTO 0);
@@ -48,6 +49,7 @@ architecture Behavioral of clock is
 component FDivider
 	port (
 		Clk : in STD_LOGIC;
+		Sync : in STD_LOGIC;
 		FSec : out STD_LOGIC;
 		F8ms : out STD_LOGIC;
 		F250ms : out STD_LOGIC
@@ -78,21 +80,38 @@ component decconv
 	);
 end component;
 
-component bcdcnt60
+component bcdcnt60_ld
 	port (
-		clkin : in STD_LOGIC;
-		rst : in STD_LOGIC;
+		clk : in STD_LOGIC;
+		ce : in STD_LOGIC;
+		load : in STD_LOGIC;
+		loadval : in STD_LOGIC_VECTOR(7 DOWNTO 0);
 		clkout : out STD_LOGIC;
 		val : out STD_LOGIC_VECTOR(7 DOWNTO 0)
 	);
 end component;
 
-component bcdcnt24
+component bcdcnt24_ld
 	port (
-		clkin : in STD_LOGIC;
-		rst : in STD_LOGIC;
+		clk : in STD_LOGIC;
+		ce : in STD_LOGIC;
+		load : in STD_LOGIC;
+		loadval : in STD_LOGIC_VECTOR(7 DOWNTO 0);
 		clkout : out STD_LOGIC;
 		val : out STD_LOGIC_VECTOR(7 DOWNTO 0)
+	);
+end component;
+
+component DCF77Rx
+	port (
+		Clk : in STD_LOGIC;
+		DCFIn : in STD_LOGIC;
+		EnableDCF : in STD_LOGIC;
+		MinuteOut : out STD_LOGIC_VECTOR(7 DOWNTO 0);
+		HourOut : out STD_LOGIC_VECTOR(7 DOWNTO 0);
+		LoadPulse : out STD_LOGIC;
+		SecReset : out STD_LOGIC;
+		Locked : out STD_LOGIC
 	);
 end component;
 
@@ -106,21 +125,34 @@ signal F250ms : STD_LOGIC;
 signal FSec : STD_LOGIC;
 signal FMin : STD_LOGIC;
 signal FHour : STD_LOGIC;
---signal dot : STD_LOGIC;
+signal dot : STD_LOGIC;
 signal chmod : STD_LOGIC;
 signal settime : STD_LOGIC;
 signal sethour : STD_LOGIC;
 signal setminute : STD_LOGIC;
-signal hr_clkin : STD_LOGIC;
-signal min_clkin : STD_LOGIC;
 signal showhr : STD_LOGIC := '0';
 signal setmode : STD_LOGIC := '0';
---signal secrst : STD_LOGIC;
+-- all timekeeping runs synchronously on F8ms; these are 1-tick enables
+signal fsec_d : STD_LOGIC := '0';
+signal sethour_d : STD_LOGIC := '0';
+signal setminute_d : STD_LOGIC := '0';
+signal sec_ce : STD_LOGIC;
+signal min_ce : STD_LOGIC;
+signal hr_ce : STD_LOGIC;
+signal sec_load : STD_LOGIC;
+-- DCF77
+signal dcf_en : STD_LOGIC;
+signal dcf_min : STD_LOGIC_VECTOR(7 DOWNTO 0);
+signal dcf_hour : STD_LOGIC_VECTOR(7 DOWNTO 0);
+signal dcf_load : STD_LOGIC;
+signal dcf_secrst : STD_LOGIC;
+signal dcf_locked : STD_LOGIC;
 
 begin
 
 	dzielnik : FDivider port map (
 		Clk => MainClk,
+		Sync => dcf_secrst,
 		FSec => FSec,
 		F8ms => F8ms,
 		F250ms => F250ms
@@ -150,26 +182,59 @@ begin
 		Status => setminute
 	);		
 	
-	seccount : bcdcnt60
+	dcfrx : DCF77Rx port map (
+		Clk => F8ms,
+		DCFIn => DCF,
+		EnableDCF => dcf_en,
+		MinuteOut => dcf_min,
+		HourOut => dcf_hour,
+		LoadPulse => dcf_load,
+		SecReset => dcf_secrst,
+		Locked => dcf_locked
+	);
+
+	-- edge detectors (F8ms domain) for the 1 Hz tick and the set buttons
+	edge_proc : process(F8ms)
+	begin
+		if rising_edge(F8ms) then
+			fsec_d <= FSec;
+			sethour_d <= sethour;
+			setminute_d <= setminute;
+		end if;
+	end process;
+
+	sec_ce <= fsec_d and not FSec;  -- FSec falling edge, as in the old ripple counter
+	min_ce <= FMin when (setmode = '0') else (setminute and not setminute_d);
+	hr_ce <= FHour when (setmode = '0') else (sethour and not sethour_d);
+	sec_load <= settime or dcf_secrst;  -- holding KEY2 keeps seconds at 00
+	dcf_en <= not setmode;  -- manual setting has priority over DCF77
+
+	seccount : bcdcnt60_ld
 		port map (
-			clkin => FSec,
-			rst => not settime,
+			clk => F8ms,
+			ce => sec_ce,
+			load => sec_load,
+			loadval => x"00",
 			clkout => FMin,
 			val => secondsbcd
 		);
 		
-	mincount : bcdcnt60
+	mincount : bcdcnt60_ld
 		port map (
-			clkin => min_clkin,
-			rst => '1',
+			clk => F8ms,
+			ce => min_ce,
+			load => dcf_load,
+			loadval => dcf_min,
 			clkout => FHour,
 			val => minutesbcd
 		);
 		
-	hourcount : bcdcnt24
+	hourcount : bcdcnt24_ld
 		port map (
-			clkin => hr_clkin,
-			rst => '1',
+			clk => F8ms,
+			ce => hr_ce,
+			load => dcf_load,
+			loadval => dcf_hour,
 			clkout => open,
 			val => hoursbcd
 		);	
@@ -242,13 +307,11 @@ begin
 	
 	indisp0 <= hoursbcd when (showhr = '1') else (others => '1');
 	indisp1 <= minutesbcd when (showhr = '1') else secondsbcd;
-	min_clkin <= FMin when (setmode = '0') else setminute;
-	hr_clkin <= FHour when (setmode = '0') else sethour;
-	
-	DIG0(7) <= '0';
+
+	DIG0(7) <= dcf_locked;  -- lit once DCF77 time has been taken at least once
 	DIG1(7) <= FSec when (setmode = '0') else F250ms;
 	DIG2(7) <= '0';	
-	DIG3(7) <= '0';
+	DIG3(7) <= DCF;  -- raw receiver signal: should blink once per second
 
 end Behavioral;
 
