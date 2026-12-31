@@ -6,10 +6,10 @@ part "Side cheek" {
   or made by cnc_router, material "Birch plywood" (density: 680 kg/m3)
   or made by laser, material "MDF" (density: 750 kg/m3)
   param t = 5 mm in 4..6 mm "Plywood thickness"
-  param digit = 16 mm in 12..20 mm "Digit height above the board"
+  param digit = 12 mm in 10..20 mm "Digit height above the board"
   param lean = 6 deg in 4..14 deg "How far the clock leans back"
   let back_face = 72 mm
-  let face_in = digit + 0.5 mm + 3 mm
+  let face_in = digit + 1 mm + 3 mm
   let face_out = face_in + t
   let y0 = -face_out - t
   let y1 = back_face + t + 2 mm
@@ -18,9 +18,9 @@ part "Side cheek" {
   let arch_top = -13 mm - t - 4.5 mm
   let grow = tan(lean)
   // why: keeps the clock from tipping onto its back when its top edge is shoved
-  param heel = 45 mm in 20..70 mm "Rear foot length"
+  param heel = 58 mm in 20..75 mm "Rear foot length"
   // why: keeps it from tipping onto its face when pushed from behind
-  param toe = 35 mm in 15..60 mm "Front foot length"
+  param toe = 40 mm in 15..60 mm "Front foot length"
   let y3 = y0 - toe
   let z3 = zrear + (y3 - y1) * grow
   let y2 = y1 + heel
@@ -33,7 +33,7 @@ part "Side cheek" {
     arch = polygon([[-9 mm, zrear + (-9 mm - y1) * grow - 1 mm], [60 mm, zrear + (60 mm - y1) * grow - 1 mm], [54 mm, arch_top], [-1 mm, arch_top]], corner: [0, 0, 1.5 mm, 3 mm])
     outline = body - arch
   }
-  cheek = extrude(side_view, t, from: 109 mm)
+  cheek = extrude(side_view, t, from: 110 mm)
 
   // Slots that show the ends of the top, bottom and front panels
   sketch slots_plan on yz {
@@ -42,7 +42,7 @@ part "Side cheek" {
   }
   slots = cut(slots_plan)
   // Rubber strips go here
-  frame front_pad = place(origin: [109 mm + t / 2, y3 + 13 mm, zrear + (y3 + 13 mm - y1) * grow], z: [0, sin(lean), -cos(lean)], x: [0, cos(lean), sin(lean)])
-  frame rear_pad = place(origin: [109 mm + t / 2, y2 - 13 mm, zrear + (heel - 13 mm) * grow], z: [0, sin(lean), -cos(lean)], x: [0, cos(lean), sin(lean)])
+  frame front_pad = place(origin: [110 mm + t / 2, y3 + 13 mm, zrear + (y3 + 13 mm - y1) * grow], z: [0, sin(lean), -cos(lean)], x: [0, cos(lean), sin(lean)])
+  frame rear_pad = place(origin: [110 mm + t / 2, y2 - 13 mm, zrear + (heel - 13 mm) * grow], z: [0, sin(lean), -cos(lean)], x: [0, cos(lean), sin(lean)])
   frame seat = place(origin: [0, 0, 0], z: [0, 0, 1], x: [0, 1, 0])
 }

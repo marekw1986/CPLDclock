@@ -4,8 +4,8 @@ part "Logic board" {
   color "#1f6b45"
   bought
   designation "Your logic board, from cpld.brd"
-  // rough: measure the gap between your two boards when plugged together
-  param stack = 11 mm in 8..15 mm "Gap between the boards"
+  // rough: 12.5 mm is measured from a photo, to about 1 mm
+  param stack = 12.5 mm in 8..15 mm "Gap between the boards"
   let rear = 1.6 mm + stack + 1.6 mm
 
   // Outline from cpld.brd. It plugs onto the display board's rear connector, chip side to the front
@@ -16,13 +16,22 @@ part "Logic board" {
   // The 2 x 20 connector carries this board, so there is no cable
   sketch socket_plan on board.front { socket = rect(50.8 mm, 5 mm, center: [0.17 mm, 7.94 mm]) }
   socket = extrude(socket_plan, stack - 2.5 mm)
+  // The white nylon spacer already on the board, seen in the photos
+  sketch spacer_plan on board.front { spacer = ngon(6, across: 5.5 mm, center: [33 mm, 60.4 mm]) }
+  spacer = extrude(spacer_plan, stack)
+  sketch spacer_nut_plan on xz(-rear) { spacer_nut = ngon(6, across: 5.5 mm, center: [33 mm, 60.4 mm]) }
+  spacer_nut = extrude(spacer_nut_plan, 3 mm, down: true)
   // rough: connectors are plain blocks
   sketch rear_plan on xz(-rear) {
     jtag = rect(9 mm, 25.4 mm, center: [34.45 mm, 38.34 mm])
-    antenna = rect(2.5 mm, 12.7 mm, center: [25.53 mm, 26.58 mm])
+    // The receiver module plugs in here
+    dcf_socket = rect(2.5 mm, 14.2 mm, center: [25.53 mm, 26.58 mm])
     spare = rect(25.4 mm, 5 mm, center: [5.31 mm, 60.04 mm])
     spare_side = rect(5 mm, 22.9 mm, center: [-22.68 mm, 43.04 mm])
   }
   rear_headers = extrude(rear_plan, 8.5 mm, down: true)
+  color spacer.sides + spacer_nut.sides + spacer_nut.end "#efece2"
+  color rear_headers.sides + rear_headers.end + socket.sides "#2b2b2e"
+  frame dcf = place(origin: [25.53 mm, rear + 8.5 mm, 26.58 mm], z: [0, 1, 0], x: [0, 0, 1])
   frame seat = place(origin: [0, 0, 0], z: [0, 0, 1], x: [0, 1, 0])
 }

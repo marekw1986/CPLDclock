@@ -1,1 +1,1 @@
-{"views":[{"name":"Antenna inside","look":"back","ghost":true},{"name":"Cut through","look":"left","section":{"axis":"x","at":0.25}}]}
+{"views":[{"name":"Boards inside","look":"back","section":{"axis":"y","at":0.72}},{"name":"Antenna inside","look":"back","ghost":true},{"name":"Cut through","look":"left","section":{"axis":"x","at":0.25}}]}

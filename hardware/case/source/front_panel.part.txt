@@ -6,15 +6,15 @@ part "Front panel" {
   or made by cnc_router, material "Birch plywood" (density: 680 kg/m3)
   or made by laser, material "MDF" (density: 750 kg/m3)
   param t = 5 mm in 4..6 mm "Plywood thickness"
-  param digit = 16 mm in 12..20 mm "Digit height above the board"
+  param digit = 12 mm in 10..20 mm "Digit height above the board"
   let back_face = 72 mm
-  let face_in = digit + 0.5 mm + 3 mm
+  let face_in = digit + 1 mm + 3 mm
   let face_out = face_in + t
 
   // Panel with tabs into the cheeks, the top and the bottom
   sketch face on xz(face_in) {
-    slab = rect(218 mm, 126 mm, center: [0, 50 mm])
-    side_tabs = repeat(rect(218 mm + 2 * t, 20 mm), at: [[0, 25 mm], [0, 80 mm]])
+    slab = rect(220 mm, 126 mm, center: [0, 50 mm])
+    side_tabs = repeat(rect(220 mm + 2 * t, 20 mm), at: [[0, 25 mm], [0, 80 mm]])
     end_tabs = repeat(rect(24 mm, 126 mm + 2 * t), at: [[-65 mm, 50 mm], [0, 50 mm], [65 mm, 50 mm]])
     // Shows the four digits with 3 mm to spare all round
     window = rect(198 mm, 76 mm, center: [0, 65 mm], corner: 3 mm)

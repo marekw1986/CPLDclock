@@ -6,8 +6,8 @@ part "Screw head plate" {
   or made by cnc_router, material "Birch plywood" (density: 680 kg/m3)
   or made by laser, material "MDF" (density: 750 kg/m3)
   param t = 5 mm in 4..6 mm "Plywood thickness"
-  // Keeps the screw head from turning, and carries the receiver board on foam tape
-  sketch plan on xy { outline = rect(36 mm, 18 mm, corner: 2 mm) - ngon(6, across: 7.2 mm) }
+  // Keeps the screw head from turning
+  sketch plan on xy { outline = rect(24 mm, 18 mm, corner: 2 mm) - ngon(6, across: 7.2 mm) }
   plate = extrude(plan, t)
   frame face = place(plate.top, at: [0, 0], x: [0, 1, 0])
   frame under = place(plate.bottom, at: [0, 0], x: [0, 1, 0])

@@ -26,7 +26,6 @@
     "top_panel.part",
     "bottom_panel.part",
     "front_rail.part",
-    "rear_clamp.part",
     "button_cap.part",
     "button_core.part",
     "button_flange.part",
@@ -83,8 +82,8 @@
    "count": 1
   },
   {
-   "name": "Thin three-core cable",
-   "note": "About 400 mm, for the antenna module",
+   "name": "Thin two-core cable, twisted",
+   "note": "About 200 mm, only if the antenna's own leads are too short",
    "count": 1
   },
   {
@@ -96,10 +95,6 @@
    "name": "Cable ties, 2.5 mm wide",
    "note": "Plastic, with no metal tooth",
    "count": 2
-  },
-  {
-   "name": "Double-sided foam tape",
-   "count": 1
   },
   {
    "name": "Heat-shrink tube, 3 mm and 6 mm",
@@ -120,14 +115,16 @@
   "Square",
   "4 to 6 clamps, or strong tape",
   "Soldering iron",
-  "Flat screwdriver for the M3 screws",
+  "Long flat screwdriver for the M3 screws, shaft 100 mm or more",
+  "Drill with a sharp 3 mm bit, and a center punch",
+  "Safety glasses",
   "Multimeter",
   "Fume extraction for the laser, and a dust mask for sanding"
  ],
  "before": [
   {
    "title": "Measure your parts first",
-   "note": "Set these in Parts before you cut:\nPlywood thickness (the slots are cut to it)\nDigit height above the board\nButton switch height\nAntenna rod diameter and length\nPower socket hole\nGap between the two boards, plugged together\nThe design's values for them are guesses.",
+   "note": "Set these in Parts before you cut:\nPlywood thickness (the slots are cut to it)\nDigit height above the board, and button switch height\nGap between the two boards\nAntenna rod diameter and length\nPower socket hole\nThe digit, switch and gap sizes come from your photos, to about 1 mm. The rest are guesses.\nThe display board must be no wider than 219 mm.",
    "do": {
     "tool": "calipers",
     "scrap": [
@@ -235,8 +232,28 @@
   },
   {
    "title": "Glue the rails into the floor",
-   "note": "Wide steps face the front.\nCheck that they stand square.",
+   "note": "Push a nylon nut into each cross slot first. Tape over both sides so it stays.\nWide steps face the front, nut slots face the back.\nCheck that they stand square.",
    "moves": [
+    {
+     "add": [
+      "right_low_nut",
+      "right_high_nut"
+     ],
+     "on": "right_front_rail",
+     "from": "+x",
+     "by": "press",
+     "with": "hand"
+    },
+    {
+     "add": [
+      "left_low_nut",
+      "left_high_nut"
+     ],
+     "on": "left_front_rail",
+     "from": "-x",
+     "by": "press",
+     "with": "hand"
+    },
     {
      "add": [
       "left_front_rail",
@@ -363,25 +380,6 @@
    ]
   },
   {
-   "title": "Glue the clamps to the back panel",
-   "note": "One tall clamp goes at each end.\nKeep both square to the panel.",
-   "moves": [
-    {
-     "add": [
-      "left_rear_clamp",
-      "right_rear_clamp"
-     ],
-     "on": "back_panel",
-     "from": [
-      0,
-      -0.99452,
-      0.10453
-     ],
-     "glue": true
-    }
-   ]
-  },
-  {
    "title": "Glue up the four buttons",
    "note": "Onto each dowel: cap, ring, then the wide flange.\nThe cap covers the dowel's end.",
    "moves": [
@@ -501,17 +499,8 @@
   },
   {
    "title": "Fit the antenna to the carrier",
-   "note": "Solder the three-core cable to the module, then tape it under the small plate.\nLay the rod in the saddles and tie it through the small holes. Don't squeeze the winding.",
+   "note": "Lay the rod in the saddles and tie it through the small holes. Don't squeeze the winding.\nIf its leads are shorter than 150 mm, lengthen them with the twisted cable. Leave any capacitor on the rod.",
    "moves": [
-    {
-     "add": "receiver",
-     "on": "head_plate",
-     "from": [
-      0,
-      -0.10453,
-      -0.99452
-     ]
-    },
     {
      "add": "antenna",
      "on": "saddle_1",
@@ -543,8 +532,8 @@
    ]
   },
   {
-   "title": "Solder the power cable, then stack the boards",
-   "note": "Do this with everything unplugged, before the boards go together. The logic board covers these joints.\n+ to F3's pad 2, the end nearer the board's top edge. Not to IC5: that skips the fuse and reverse protection.\n– to IC5's large tab (ground).\nLead the + wire up past the logic board's top edge.\nPush the logic board on, chip side to the display board, its bottom edge about level with the display board's. All 40 pins must line up.",
+   "title": "Drill four holes in the display board",
+   "note": "Unplug everything and take the logic board off.\nCenters: 5.4 mm in from each short edge, 5 mm and 95 mm up from the button edge.\nMark on the copper side. Rest that end on scrap wood, clear of the digits, and punch each mark.\nDrill 3 mm slowly. Wear glasses and a dust mask, then brush off every copper chip.",
    "moves": [
     {
      "add": [
@@ -559,7 +548,13 @@
       -0.99452,
       0.10453
      ]
-    },
+    }
+   ]
+  },
+  {
+   "title": "Solder the power cable, then stack the boards",
+   "note": "Do this with everything unplugged.\n+ to F3's upper pad: the bare square just above the logic board's top edge. Not to IC5: that skips the fuse and reverse protection.\n– to the ground copper beside it. Check both with a meter, since your board has solder there already.\nPush the logic board on, chip side to the display board. All 40 pins must line up.",
+   "moves": [
     {
      "add": "logic_board",
      "on": "display_board",
@@ -574,8 +569,8 @@
    ]
   },
   {
-   "title": "Fit the two boards",
-   "note": "Slide them straight in as one, onto the rails' ledges and under their small roofs.\nHold the display board, not the logic board.\nPress each button: it must click and spring back.",
+   "title": "Screw in the two boards",
+   "note": "Slide them straight in as one, onto the rails' ledges. Hold the display board, not the logic board.\nTurn in the four nylon screws until just snug. Metal ones could short the copper.\nPress each button: it must click and spring back.",
    "moves": [
     {
      "add": "display_board",
@@ -585,6 +580,17 @@
       0.99452,
       -0.10453
      ]
+    },
+    {
+     "add": "board_screws",
+     "on": "display_board",
+     "from": [
+      0,
+      0.99452,
+      -0.10453
+     ],
+     "by": "screw",
+     "with": "screwdriver"
     }
    ]
   },
@@ -633,6 +639,23 @@
    ]
   },
   {
+   "title": "Plug in the DCF77 module",
+   "note": "Keep the clock unplugged. The module goes in the 5-pin socket and lies flat over the logic board.\nJP4: 1 and 3 ground, 2 signal, 4 and 5 are 3.3 V. Check that your module's pins match and that it takes 3.3 V.\nRun the rod's two leads to it, clear of the turning rod, with slack for a half turn.",
+   "moves": [
+    {
+     "add": "receiver",
+     "on": "logic_board",
+     "from": [
+      0,
+      0.99452,
+      -0.10453
+     ],
+     "by": "press",
+     "with": "hand"
+    }
+   ]
+  },
+  {
    "title": "Fit the power socket",
    "note": "Fix the socket in the back panel with its nut.",
    "moves": [
@@ -648,8 +671,8 @@
    ]
   },
   {
-   "title": "Connect the wires",
-   "note": "Unplugged from the mains:\nSocket: solder the + wire to the center contact and – to the sleeve. Cover both joints with heat-shrink.\nAntenna, at JP4: 1 or 3 ground, 2 signal, 4 or 5 is 3.3 V. Check that your module takes 3.3 V.",
+   "title": "Wire the power socket",
+   "note": "Unplugged from the mains: solder the + wire to the center contact and – to the sleeve. Cover both joints with heat-shrink.",
    "show": [
     "back_panel",
     "logic_board",

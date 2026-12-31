@@ -1,16 +1,16 @@
 partdown 3
 assembly "Plywood case for CPLD clock" {
   param t = 5 mm in 4..6 mm "Plywood thickness"
-  param digit = 16 mm in 12..20 mm "Digit height above the board"
+  param digit = 12 mm in 10..20 mm "Digit height above the board"
   param lean = 6 deg in 4..14 deg "How far the clock leans back"
-  param heel = 45 mm in 20..70 mm "Rear foot length"
-  param toe = 35 mm in 15..60 mm "Front foot length"
-  // rough: the board files don't give these, so measure yours and set them here
-  param switch_h = 4.3 mm in 3.5..13 mm "Button switch height"
+  param heel = 58 mm in 20..75 mm "Rear foot length"
+  param toe = 40 mm in 15..60 mm "Front foot length"
+  // rough: digit, switch and gap sizes are measured from photos, to about 1 mm. The antenna's are guesses
+  param switch_h = 7.3 mm in 3.5..13 mm "Button switch height"
   param rod_d = 10 mm in 6..12 mm "Antenna rod diameter"
   param rod_length = 60 mm in 50..62 mm "Antenna rod length"
   param jack_d = 11 mm in 7..14 mm "Power socket hole"
-  param stack = 11 mm in 8..15 mm "Gap between the boards"
+  param stack = 12.5 mm in 8..15 mm "Gap between the boards"
   let y1 = 74 mm + t
   // Lifts the leaning case so that its feet stand on the table
   let up = y1 * sin(lean) + (17 mm + t) * cos(lean) + 2 mm
@@ -44,14 +44,21 @@ assembly "Plywood case for CPLD clock" {
   joint left_front_rail_joint = fixed(right_cheek.seat, left_front_rail.seat, same_way: true)
   use display_board = part("display_board.part", switch_h: switch_h)
   joint display_board_joint = fixed(right_cheek.seat, display_board.seat, same_way: true)
+  // Nylon screws through the drilled board into nuts held in the rails
+  use board_screws = part("board_screw.part", length: 10 mm, copies: 4)
+  joint board_screw_joint = fixed(display_board.screws, board_screws.seat, same_way: true)
+  use right_low_nut = part("board_nut.part")
+  joint right_low_nut_joint = fixed(right_front_rail.nut_low, right_low_nut.seat, same_way: true)
+  use right_high_nut = part("board_nut.part")
+  joint right_high_nut_joint = fixed(right_front_rail.nut_high, right_high_nut.seat, same_way: true)
+  use left_low_nut = part("board_nut.part")
+  joint left_low_nut_joint = fixed(left_front_rail.nut_low, left_low_nut.seat, same_way: true)
+  use left_high_nut = part("board_nut.part")
+  joint left_high_nut_joint = fixed(left_front_rail.nut_high, left_high_nut.seat, same_way: true)
   use logic_board = part("logic_board.part", stack: stack)
   joint logic_board_joint = fixed(display_board.seat, logic_board.seat, same_way: true)
   use back_panel = part("back_panel.part", t: t, jack_d: jack_d)
   joint back_panel_joint = fixed(right_cheek.seat, back_panel.seat, same_way: true)
-  use right_rear_clamp = part("rear_clamp.part", t: t)
-  joint right_rear_clamp_joint = fixed(right_cheek.seat, right_rear_clamp.seat, same_way: true)
-  use left_rear_clamp = part("rear_clamp.part", t: t, mirror: yz)
-  joint left_rear_clamp_joint = fixed(right_cheek.seat, left_rear_clamp.seat, same_way: true)
   use digit_1 = part("digit.part", digit: digit, a: 0, d: 0, e: 0, f: 0, g: 0)
   joint digit_1_joint = fixed(display_board.digit_1, digit_1.seat, same_way: true)
   use digit_2 = part("digit.part", digit: digit, g: 0)
@@ -65,7 +72,7 @@ assembly "Plywood case for CPLD clock" {
   use flanges = part("button_flange.part", t: t, copies: 4)
   use cores = part("button_core.part", t: t, copies: 4)
   use caps = part("button_cap.part", t: t, copies: 4)
-  use dowels = part("dowel.part", length: digit + 3.5 mm + t - switch_h - 0.2 mm, copies: 4)
+  use dowels = part("dowel.part", length: digit + 4 mm + t - switch_h - 0.2 mm, copies: 4)
   joint flange_joint = fixed(front_panel.buttons, flanges.face)
   joint core_joint = fixed(flanges.face, cores.base)
   joint cap_joint = fixed(cores.face, caps.base)
@@ -106,6 +113,7 @@ assembly "Plywood case for CPLD clock" {
   joint saddle_2_joint = fixed(carrier.saddle_2, saddle_2.seat, same_way: true)
   use antenna = part("antenna.part", rod_d: rod_d, length: rod_length)
   joint antenna_joint = fixed(carrier.rod, antenna.middle, same_way: true)
+  // The receiver plugs into the logic board. Only the rod's two thin leads run to it
   use receiver = part("receiver.part")
-  joint receiver_joint = fixed(head_plate.under, receiver.seat, same_way: true)
+  joint receiver_joint = fixed(logic_board.dcf, receiver.seat, same_way: true)
 }

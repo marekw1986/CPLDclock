@@ -1,15 +1,20 @@
 partdown 3
-part "DCF77 receiver board" {
+part "DCF77 receiver module" {
   material "FR4" (density: 1900 kg/m3)
   color "#1f6b45"
   bought
-  designation "DCF77 receiver module, sold with its antenna"
-  // rough: a common small module
-  sketch plan on xy(1 mm) { outline = rect(34 mm, 16 mm) }
-  board = extrude(plan, 1.6 mm)
-  sketch pad_plan on xy { pad = rect(24 mm, 10 mm) }
-  pad = extrude(pad_plan, 1.5 mm)
-  sketch chip_plan on board.top { chip = rect(5 mm, 4 mm) }
+  designation "Your DCF77 receiver module"
+  // rough: the module lies flat over the logic board, but its size is a guess
+  param reach = 32 mm in 10..50 mm "Module length"
+  param wide = 20 mm in 14..40 mm "Module width"
+  // Its pin strip pushes into the socket on the logic board
+  sketch strip_plan on xy { strip = rect(12.7 mm, 2.5 mm) }
+  strip = extrude(strip_plan, 2.5 mm)
+  // The board lies flat on the strip, reaching over the middle of the logic board
+  sketch face on strip.top { outline = rect(wide, reach, center: [0, 2.5 mm - reach / 2]) }
+  board = extrude(face, 1.6 mm)
+  sketch chip_plan on board.top { chip = rect(5 mm, 4 mm, center: [0, 2.5 mm - reach / 2]) }
   chip = extrude(chip_plan, 1.5 mm)
-  frame seat = place(origin: [0, 0, 0], z: [0, 0, 1], x: [0, 1, 0])
+  color strip.sides "#2b2b2e"
+  frame seat = place(origin: [0, 0, 0], z: [0, 0, 1])
 }

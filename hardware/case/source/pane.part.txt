@@ -4,10 +4,10 @@ part "Smoked window" {
   color "#3a2a2c"
   made by laser
   or made by saw, material "Smoked acrylic" (density: 1190 kg/m3)
-  param digit = 16 mm in 12..20 mm "Digit height above the board"
+  param digit = 12 mm in 10..20 mm "Digit height above the board"
 
   // Sits behind the front panel, on the steps of the two front rails
-  sketch face on xz(digit + 0.5 mm) { outline = rect(216 mm, 87 mm, center: [0, 64.6 mm], corner: 2 mm) }
+  sketch face on xz(digit + 1 mm) { outline = rect(218 mm, 87 mm, center: [0, 64.6 mm], corner: 2 mm) }
   pane = extrude(face, 3 mm)
   frame seat = place(origin: [0, 0, 0], z: [0, 0, 1], x: [0, 1, 0])
 }

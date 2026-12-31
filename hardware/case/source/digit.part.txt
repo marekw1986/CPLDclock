@@ -3,8 +3,8 @@ part "LED digit" {
   material "ABS"
   color "#17171a"
   bought
-  designation "57 mm LED digit SA23-11"
-  param digit = 16 mm in 12..20 mm "Digit height above the board"
+  designation "57 mm LED digit KYX23101BS"
+  param digit = 12 mm in 10..20 mm "Digit height above the board"
   param a: count = 1 in 0..1 "Segment A lit"
   param d: count = 1 in 0..1 "Segment D lit"
   param e: count = 1 in 0..1 "Segment E lit"
