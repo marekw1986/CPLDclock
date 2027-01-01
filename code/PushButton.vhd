@@ -36,7 +36,7 @@ entity PushButton is port (
 end PushButton;
 
 architecture Behavioral of PushButton is
-	signal ShiftRegister : STD_LOGIC_VECTOR(3 DOWNTO 0);
+	signal ShiftRegister : STD_LOGIC_VECTOR(3 DOWNTO 0) := "1111";
 	signal KeyFlag : STD_LOGIC;
 	signal SetFlag : STD_LOGIC;
 	signal ClrFlag : STD_LOGIC;
